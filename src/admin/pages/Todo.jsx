@@ -21,11 +21,6 @@ const PALETTE = [
 ];
 const COLORS = PALETTE.map(([hex]) => hex);
 const colorName = (c) => PALETTE.find(([hex]) => hex === c)?.[1] ?? (c?.startsWith('#') ? `Custom ${c}` : 'Theme colour');
-const PRIORITIES = [
-  { key: 'high', label: 'High', icon: 'arrow-up' },
-  { key: 'medium', label: 'Medium', icon: 'minus' },
-  { key: 'low', label: 'Low', icon: 'arrow-down' },
-];
 // Parts of a day. The night runs past midnight: 1 AM on Tuesday still belongs to Monday's night.
 const SLOTS = [
   { key: 'morning', label: '6 AM – 3 PM', icon: 'sun' },
@@ -135,9 +130,9 @@ export default function Todo() {
     if (await patchTask(t.id, { weekStart: next })) toast(`“${t.title}” moved to ${DAYS[t.day]}, week of ${short(next)}`);
   }
 
-  async function addTask(day, slot, title, categoryId, priority) {
+  async function addTask(day, slot, title, categoryId) {
     try {
-      const { task } = await api.addTask({ title, categoryId, priority, weekStart: week, day, slot });
+      const { task } = await api.addTask({ title, categoryId, priority: null, weekStart: week, day, slot });
       setData((d) => ({ ...d, tasks: [...d.tasks, task] }));
     } catch (err) {
       toast(err.message, 'error');
@@ -155,31 +150,29 @@ export default function Todo() {
     }
   }
 
-  // Drop a card into a day's part (slot) and priority section at a position (index among that section's
-  // visible cards, excluding the dragged card). Dropping into another section changes the card's priority.
-  function moveTo(id, day, slot, prio, index, visibleIds) {
+  // Drop a card into a part of a day at a position (index among that part's visible open cards,
+  // excluding the dragged card). slot 'done' = the day's Finished list: dropping there completes it.
+  function moveTo(id, day, slot, index, visibleIds) {
     const t = data.tasks.find((x) => x.id === id);
     if (!t) return;
-    // The Finished section: dropping there completes the task (it keeps its priority).
-    if (prio === 'done') {
+    if (slot === 'done') {
       const patch = {};
       if (t.day !== day) patch.day = day;
       if (!t.done) patch.done = true;
       if (Object.keys(patch).length) patchTask(id, patch);
       return;
     }
-    const inSection = data.tasks
-      .filter((x) => x.day === day && slotOf(x) === slot && x.id !== id && !x.done && (x.priority ?? null) === prio && (!visibleIds || visibleIds.has(x.id)))
+    const inPart = data.tasks
+      .filter((x) => x.day === day && slotOf(x) === slot && x.id !== id && !x.done && (!visibleIds || visibleIds.has(x.id)))
       .sort((a, b) => a.order - b.order);
-    if (index > inSection.length) index = inSection.length; // e.g. Infinity = end of section
-    const prev = inSection[index - 1]?.order;
-    const next = inSection[index]?.order;
+    if (index > inPart.length) index = inPart.length; // e.g. Infinity = end of the part
+    const prev = inPart[index - 1]?.order;
+    const next = inPart[index]?.order;
     const order = prev == null && next == null ? (t.day === day ? t.order : 1) : prev == null ? next - 1 : next == null ? prev + 1 : (prev + next) / 2;
     const patch = {};
     if (t.day !== day) patch.day = day;
     if (slotOf(t) !== slot) patch.slot = slot;
     if (t.order !== order) patch.order = order;
-    if ((t.priority ?? null) !== prio) patch.priority = prio;
     if (t.done) patch.done = false; // dragged out of Finished → open again
     if (Object.keys(patch).length) patchTask(id, patch);
   }
@@ -502,17 +495,9 @@ function CategoryProgress({ c, active, onClick }) {
 
 /* ------------------------------------------------------------------ board + drag and drop */
 
-const SECTIONS = [
-  { key: 'high', label: 'High priority', icon: 'arrow-up' },
-  { key: 'medium', label: 'Medium', icon: 'minus' },
-  { key: 'low', label: 'Low', icon: 'arrow-down' },
-  { key: null, label: 'No priority', icon: null },
-  { key: 'done', label: 'Finished', icon: 'check' },
-];
-
 function Board({ week, thisWeek, tasks, cats, categories, filter, onMove, onToggle, onEdit, onDelete, onNextWeek, onAdd }) {
   const [drag, setDrag] = useState(null); // { id }
-  const [over, setOver] = useState(null); // { day, slot, prio, index }
+  const [over, setOver] = useState(null); // { day, slot ('morning' | 'evening' | 'night' | 'done'), index }
   const [adding, setAdding] = useState(null); // { day, slot } whose add form is open
   const today = toKey(new Date());
   const now = nowSlot();
@@ -528,7 +513,6 @@ function Board({ week, thisWeek, tasks, cats, categories, filter, onMove, onTogg
   }, [week, thisWeek]);
 
   const dragged = drag && tasks.find((t) => t.id === drag.id);
-  const draggedPrio = dragged ? dragged.priority ?? null : null;
 
   function indexAt(el, y) {
     const cards = [...el.querySelectorAll('.todo-card:not(.dragging)')];
@@ -538,7 +522,7 @@ function Board({ week, thisWeek, tasks, cats, categories, filter, onMove, onTogg
     });
     return i === -1 ? cards.length : i;
   }
-  const setOverIfChanged = (o) => (over?.day !== o.day || over?.slot !== o.slot || over?.prio !== o.prio || over?.index !== o.index) && setOver(o);
+  const setOverIfChanged = (o) => (over?.day !== o.day || over?.slot !== o.slot || over?.index !== o.index) && setOver(o);
   const endDrag = () => {
     setDrag(null);
     setOver(null);
@@ -558,38 +542,22 @@ function Board({ week, thisWeek, tasks, cats, categories, filter, onMove, onTogg
     onEdit: (patch) => onEdit(t, patch),
     onDelete: () => onDelete(t),
     onNextWeek: () => onNextWeek(t),
-    onMoveTo: (d, slot) => onMove(t.id, d, slot, t.done ? 'done' : t.priority ?? null, Infinity),
+    onMoveTo: (d, slot) => onMove(t.id, d, slot, Infinity),
   });
 
-  /** One priority section (or the Finished section) with its cards and drop markers. A render helper,
-   *  not a component, so cards keep their state (e.g. an open editor) across board re-renders. */
-  function section(day, slot, sec, cards) {
-    const isOver = over?.day === day && over.prio === sec.key && (sec.key === 'done' || over.slot === slot);
+  /** A list of cards with the drop marker. A render helper (not a component), so cards keep their state across re-renders. */
+  function cardList(day, slot, cards) {
+    const isOver = over?.day === day && over.slot === slot;
     return (
-      <div
-        key={sec.key ?? 'none'}
-        className={cx('todo-sec', `sec-${sec.key ?? 'none'}`, isOver && 'over', !cards.length && 'empty')}
-        onDragOver={(e) => {
-          if (!dragged) return;
-          e.preventDefault();
-          setOverIfChanged({ day, slot, prio: sec.key, index: indexAt(e.currentTarget, e.clientY) });
-        }}
-      >
-        <p className="todo-sec-head">
-          {sec.icon && <Icon name={sec.icon} size={11} strokeWidth={3} />} {sec.label}
-          {cards.length > 0 && <span>{cards.length}</span>}
-        </p>
-        <ul className="todo-cards">
-          {cards.map((t, i) => (
-            <li key={t.id} className="todo-slot">
-              {isOver && over.index === i && <span className="todo-drop" aria-hidden="true" />}
-              <Card {...cardProps(t)} />
-            </li>
-          ))}
-          {isOver && over.index >= cards.filter((c) => c.id !== drag?.id).length && <li className="todo-slot"><span className="todo-drop" aria-hidden="true" /></li>}
-          {!cards.length && !isOver && <li className="todo-sec-empty">{sec.key === 'done' ? 'Drop here to finish' : 'Drop here'}</li>}
-        </ul>
-      </div>
+      <ul className="todo-cards">
+        {cards.map((t, i) => (
+          <li key={t.id} className="todo-slot">
+            {isOver && over.index === i && <span className="todo-drop" aria-hidden="true" />}
+            <Card {...cardProps(t)} />
+          </li>
+        ))}
+        {isOver && over.index >= cards.filter((c) => c.id !== drag?.id).length && <li className="todo-slot"><span className="todo-drop" aria-hidden="true" /></li>}
+      </ul>
     );
   }
 
@@ -603,27 +571,24 @@ function Board({ week, thisWeek, tasks, cats, categories, filter, onMove, onTogg
         const done = list.filter((t) => t.done).length;
         const finished = shown.filter((t) => t.done).sort((a, b) => new Date(b.doneAt || 0) - new Date(a.doneAt || 0)); // latest first
         const colOver = over?.day === day;
+        const finishedOver = colOver && over.slot === 'done';
         return (
           <section
             key={day}
             ref={(el) => (colRefs.current[day] = el)}
             role="listitem"
             className={cx('todo-col', date === today && 'today', colOver && 'over')}
-            // Dropping on the column itself (outside the parts): keep the card's part and priority, add at the end.
+            // Dropping on the column itself (outside the parts): keep the card's part, add at the end.
             onDragOver={(e) => {
               if (!dragged) return;
               e.preventDefault();
               e.dataTransfer.dropEffect = 'move';
-              if (!e.target.closest('.todo-part, .todo-sec')) {
-                const slot = slotOf(dragged);
-                const prio = dragged.done ? 'done' : draggedPrio;
-                setOverIfChanged({ day, slot, prio, index: shown.filter((t) => !t.done && slotOf(t) === slot && (t.priority ?? null) === prio && t.id !== dragged.id).length });
-              }
+              if (!e.target.closest('.todo-part, .todo-sec')) setOverIfChanged({ day, slot: dragged.done ? 'done' : slotOf(dragged), index: Infinity });
             }}
             onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget) && setOver(null)}
             onDrop={(e) => {
               e.preventDefault();
-              if (dragged && over) onMove(dragged.id, day, over.slot, over.prio, over.index, filter ? visibleIds : null);
+              if (dragged && over) onMove(dragged.id, day, over.slot, over.index, filter ? visibleIds : null);
               endDrag();
             }}
           >
@@ -637,49 +602,58 @@ function Board({ week, thisWeek, tasks, cats, categories, filter, onMove, onTogg
 
             {SLOTS.map((sl) => {
               const open = shown.filter((t) => !t.done && slotOf(t) === sl.key);
-              const slotOver = colOver && over.slot === sl.key && over.prio !== 'done';
+              const slotOver = colOver && over.slot === sl.key;
               const isNow = now && now.date === date && now.slot === sl.key;
               const isAdding = adding?.day === day && adding.slot === sl.key;
               return (
                 <div
                   key={sl.key}
                   className={cx('todo-part', `part-${sl.key}`, isNow && 'now', slotOver && 'over')}
-                  // Over the part but not a section: drop into the card's own priority section, at the end.
                   onDragOver={(e) => {
-                    if (!dragged || e.target.closest('.todo-sec')) return;
+                    if (!dragged) return;
                     e.preventDefault();
-                    setOverIfChanged({ day, slot: sl.key, prio: draggedPrio, index: open.filter((t) => (t.priority ?? null) === draggedPrio && t.id !== dragged.id).length });
+                    setOverIfChanged({ day, slot: sl.key, index: indexAt(e.currentTarget, e.clientY) });
                   }}
                 >
                   <div className="todo-part-head">
                     <Icon name={sl.icon} size={14} />
                     <span className="todo-part-label">{sl.label}</span>
                     {isNow && <em className="todo-part-now">Now</em>}
-                    {open.length > 0 && <span className="todo-part-count">{open.length}</span>}
                     <button type="button" className="icon-btn todo-part-add" onClick={() => setAdding(isAdding ? null : { day, slot: sl.key })} aria-expanded={isAdding} aria-label={`Add a task to ${name}, ${sl.label}`} title="Add task">
                       <Icon name="plus" size={14} />
                     </button>
                   </div>
-                  {SECTIONS.filter((sec) => sec.key !== 'done').map((sec) => {
-                    const cards = open.filter((t) => (t.priority ?? null) === sec.key);
-                    // Empty priority sections appear only in the part being dragged over, so a card can change priority.
-                    if (!cards.length && !(slotOver && sec.key !== null)) return null;
-                    return section(day, sl.key, sec, cards);
-                  })}
+                  {(open.length > 0 || slotOver) && cardList(day, sl.key, open)}
                   {!open.length && drag && !slotOver && <p className="todo-part-drop">Drop here</p>}
                   {isAdding && (
                     <AddTask
                       categories={categories}
                       defaultCategory={filter}
                       onClose={() => setAdding(null)}
-                      onAdd={(title, cid, prio) => onAdd(day, sl.key, title, cid, prio)}
+                      onAdd={(title, cid) => onAdd(day, sl.key, title, cid)}
                     />
                   )}
                 </div>
               );
             })}
 
-            {(finished.length > 0 || drag) && section(day, null, SECTIONS.find((x) => x.key === 'done'), finished)}
+            {(finished.length > 0 || drag) && (
+              <div
+                className={cx('todo-sec', 'sec-done', finishedOver && 'over', !finished.length && 'empty')}
+                onDragOver={(e) => {
+                  if (!dragged) return;
+                  e.preventDefault();
+                  setOverIfChanged({ day, slot: 'done', index: Infinity });
+                }}
+              >
+                <p className="todo-sec-head">
+                  <Icon name="check" size={11} strokeWidth={3} /> Finished
+                  {finished.length > 0 && <span>{finished.length}</span>}
+                </p>
+                {cardList(day, 'done', finished)}
+                {!finished.length && !finishedOver && <p className="todo-sec-empty">Drop here to finish</p>}
+              </div>
+            )}
           </section>
         );
       })}
@@ -691,13 +665,10 @@ function Card({ t, cat, categories, dragging, onDragStart, onDragEnd, onToggle, 
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(t.title);
   const [cid, setCid] = useState(t.categoryId ?? '');
-  const [prio, setPrio] = useState(t.priority ?? null);
-
   function save() {
     const patch = {};
     if (title.trim() && title.trim() !== t.title) patch.title = title.trim();
     if ((cid || null) !== (t.categoryId ?? null)) patch.categoryId = cid || null;
-    if (prio !== (t.priority ?? null)) patch.priority = prio;
     if (Object.keys(patch).length) onEdit(patch);
     setEditing(false);
   }
@@ -710,7 +681,6 @@ function Card({ t, cat, categories, dragging, onDragStart, onDragEnd, onToggle, 
           <option value="">No category</option>
           {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
-        <PriorityPick value={prio} onChange={setPrio} />
         <div className="todo-card-editbar">
           <button type="button" className="abtn abtn-sm" onClick={() => setEditing(false)}>Cancel</button>
           <button type="button" className="abtn abtn-sm abtn-primary" onClick={save}>Save</button>
@@ -721,7 +691,7 @@ function Card({ t, cat, categories, dragging, onDragStart, onDragEnd, onToggle, 
 
   return (
     <div
-      className={cx('todo-card', t.done && 'done', dragging && 'dragging', t.priority && `prio-${t.priority}`, cat && catColor(cat.color).className)}
+      className={cx('todo-card', t.done && 'done', dragging && 'dragging', cat && catColor(cat.color).className)}
       style={cat ? catColor(cat.color).style : undefined}
       draggable
       onDragStart={onDragStart}
@@ -738,7 +708,6 @@ function Card({ t, cat, categories, dragging, onDragStart, onDragEnd, onToggle, 
           </span>
         )}
         <div className="todo-meta">
-          {t.priority && <PriorityBadge p={t.priority} onClick={() => onEdit({ priority: PRIORITIES[(PRIORITIES.findIndex((x) => x.key === t.priority) + 1) % 3].key })} />}
           {cat && <span className="todo-pill">{cat.name}</span>}
           {t.carriedFrom && <span className="todo-carried" title={`First planned for the week of ${short(t.carriedFrom)}`}><Icon name="clock" size={11} /> Carried over</span>}
         </div>
@@ -776,13 +745,12 @@ function Card({ t, cat, categories, dragging, onDragStart, onDragEnd, onToggle, 
 function AddTask({ categories, defaultCategory, onAdd, onClose }) {
   const [title, setTitle] = useState('');
   const [cid, setCid] = useState(defaultCategory ?? '');
-  const [prio, setPrio] = useState('medium');
   useEffect(() => setCid(defaultCategory ?? ''), [defaultCategory]);
 
   function submit(e) {
     e?.preventDefault();
     if (!title.trim()) return;
-    onAdd(title.trim(), cid || null, prio);
+    onAdd(title.trim(), cid || null);
     setTitle('');
   }
 
@@ -806,33 +774,11 @@ function AddTask({ categories, defaultCategory, onAdd, onClose }) {
         <option value="">No category</option>
         {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
       </select>
-      <PriorityPick value={prio} onChange={setPrio} />
       <div className="todo-card-editbar">
         <button type="button" className="abtn abtn-sm" onClick={onClose}>Done</button>
         <button className="abtn abtn-sm abtn-primary" disabled={!title.trim()}><Icon name="plus" size={14} /> Add</button>
       </div>
     </form>
-  );
-}
-
-function PriorityBadge({ p, onClick }) {
-  const meta = PRIORITIES.find((x) => x.key === p);
-  return (
-    <button type="button" className={cx('todo-prio', p)} onClick={onClick} title="Click to change priority" aria-label={`Priority: ${meta.label}. Click to change`}>
-      <Icon name={meta.icon} size={11} strokeWidth={3} /> {meta.label}
-    </button>
-  );
-}
-
-function PriorityPick({ value, onChange }) {
-  return (
-    <div className="todo-prio-pick" role="radiogroup" aria-label="Priority">
-      {PRIORITIES.map((x) => (
-        <button key={x.key} type="button" role="radio" aria-checked={value === x.key} className={cx('todo-prio', x.key, value === x.key && 'on')} onClick={() => onChange(value === x.key ? null : x.key)}>
-          <Icon name={x.icon} size={11} strokeWidth={3} /> {x.label}
-        </button>
-      ))}
-    </div>
   );
 }
 

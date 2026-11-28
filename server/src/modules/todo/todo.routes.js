@@ -34,7 +34,7 @@ const categoryBody = z.object({
 const taskBody = z.object({
   title: zRequired(200, 'Task'),
   categoryId: zCategoryRef.default(null),
-  priority: zPriority.default('medium'),
+  priority: zPriority.default(null), // not used on the board any more; kept for old cards
   weekStart: zMonday,
   day: zDay.default(0),
   slot: zSlot.default('morning'),

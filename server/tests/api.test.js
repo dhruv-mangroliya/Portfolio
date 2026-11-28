@@ -465,7 +465,7 @@ describe('to-do board', () => {
     const a = (await agent.post(`${T}/tasks`).send({ title: 'Leg day', categoryId: gym.id, weekStart: '2026-03-02', day: 0 }).expect(201)).body.task;
     const b = (await agent.post(`${T}/tasks`).send({ title: 'Push day', categoryId: gym.id, weekStart: '2026-03-02', day: 2 }).expect(201)).body.task;
     await agent.patch(`${T}/tasks/${a.id}`).send({ done: true }).expect(200);
-    assert.equal(b.priority, 'medium'); // default
+    assert.equal(b.priority, null); // default: priorities are no longer used
     assert.equal((await agent.patch(`${T}/tasks/${b.id}`).send({ priority: 'high' }).expect(200)).body.task.priority, 'high');
     await agent.patch(`${T}/tasks/${b.id}`).send({ priority: 'urgent' }).expect(400);
     const moved = (await agent.patch(`${T}/tasks/${b.id}`).send({ day: 4, order: 0.5 }).expect(200)).body.task;

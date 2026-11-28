@@ -1317,3 +1317,25 @@ a.sde-title:hover { color: var(--a-ink); text-decoration: underline; }
 .todo-part > .todo-sec { padding: 2px; }
 .todo-part .todo-sec-head { white-space: nowrap; overflow: hidden; }
 .todo-part .todo-sec + .todo-sec { margin-top: 6px; padding-top: 8px; }
+
+/* Day parts: each one clearly tinted in its own colour (morning amber, evening rose, night indigo) */
+.todo-part { --part: #d97706; position: relative; padding: 6px 4px 8px 8px; background: color-mix(in srgb, var(--part) 9%, var(--surface)); border: 1.5px solid color-mix(in srgb, var(--part) 22%, transparent); overflow: hidden; }
+.todo-part.part-evening { --part: #e11d48; }
+.todo-part.part-night { --part: #4f46e5; }
+.todo-part::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--part); }
+.todo-part-head { color: var(--part); }
+.todo-part-head > .icon:first-child, .todo-part-head > svg:first-child { box-sizing: content-box; padding: 4px; border-radius: 8px; background: var(--part); color: #fff; }
+.todo-part-label { font-size: 0.78rem; font-weight: 800; color: color-mix(in srgb, var(--part) 75%, var(--ink)); }
+.todo-part.now { border-color: var(--part); box-shadow: 0 0 0 2px color-mix(in srgb, var(--part) 25%, transparent); background: color-mix(in srgb, var(--part) 14%, var(--surface)); }
+.todo-part.over { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, var(--surface)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .todo-part { --part: #f59e0b; } :root:not([data-theme="light"]) .todo-part.part-evening { --part: #fb7185; } :root:not([data-theme="light"]) .todo-part.part-night { --part: #818cf8; } }
+:root[data-theme="dark"] .todo-part { --part: #f59e0b; }
+:root[data-theme="dark"] .todo-part.part-evening { --part: #fb7185; }
+:root[data-theme="dark"] .todo-part.part-night { --part: #818cf8; }
+.todo-part-head { flex-wrap: nowrap; gap: 4px; }
+.todo-part-head > svg:first-child, .todo-part-head > .icon:first-child { width: 12px; height: 12px; padding: 3px; border-radius: 6px; flex: none; }
+.todo-part-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.todo-part-add { width: 22px; height: 22px; flex: none; }
+.todo-part-count { flex: none; }
+.todo-part.now .todo-part-head { flex-wrap: wrap; }
+.todo-part-add { margin-left: auto; }
