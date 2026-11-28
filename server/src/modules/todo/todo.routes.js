@@ -2,7 +2,7 @@
 //   GET    /admin/todo/week/:monday        { categories, tasks } for that week
 //   POST   /admin/todo/rollover            { weekStart } — move unfinished cards from earlier weeks to that Monday
 //   POST   /admin/todo/tasks               create a card
-//   PATCH  /admin/todo/tasks/:id           edit / move / tick a card
+//   PATCH  /admin/todo/tasks/:id           edit / move / tick a card (moving it to a later week marks it carried over)
 //   DELETE /admin/todo/tasks/:id
 //   POST   /admin/todo/categories          create;  PATCH/DELETE /admin/todo/categories/:id
 //   GET    /admin/todo/goals/:year?tz=&week=   { categories, goals, done, weekDone } — finished cards per category that year / that week
@@ -24,6 +24,7 @@ const zMonday = z
 const zDay = z.coerce.number().int().min(0).max(6);
 const zCategoryRef = z.union([zObjectId, z.null()]);
 const zPriority = z.enum(['high', 'medium', 'low']).nullable();
+const zSlot = z.enum(['morning', 'evening', 'night']);
 
 const categoryBody = z.object({
   name: zRequired(40, 'Name'),
@@ -36,6 +37,7 @@ const taskBody = z.object({
   priority: zPriority.default('medium'),
   weekStart: zMonday,
   day: zDay.default(0),
+  slot: zSlot.default('morning'),
   order: z.number().finite().optional(),
 });
 const taskPatch = z
@@ -45,6 +47,7 @@ const taskPatch = z
     priority: zPriority,
     weekStart: zMonday,
     day: zDay,
+    slot: zSlot,
     order: z.number().finite(),
     done: z.boolean(),
   })
@@ -84,6 +87,15 @@ export const todoRoutes = Router()
     const b = req.valid.body;
     const set = { ...b };
     if ('done' in b) set.doneAt = b.done ? new Date() : null;
+    if (b.weekStart) {
+      const old = await TodoTask.findById(req.valid.params.id).select('weekStart day carriedFrom').lean();
+      if (!old) throw NotFound('Task not found.');
+      if (b.weekStart !== old.weekStart) {
+        // Sent to another week: goes to the end of that day; pushed later = "carried over" from its first week.
+        if (b.order === undefined) set.order = await nextOrder(b.weekStart, b.day ?? old.day);
+        if (b.weekStart > old.weekStart) set.carriedFrom = old.carriedFrom ?? old.weekStart;
+      }
+    }
     const task = await TodoTask.findByIdAndUpdate(req.valid.params.id, { $set: set }, { new: true, runValidators: true });
     if (!task) throw NotFound('Task not found.');
     res.json({ task });

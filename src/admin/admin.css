@@ -1287,3 +1287,33 @@ a.sde-title:hover { color: var(--a-ink); text-decoration: underline; }
   .secret-card { padding: 16px; }
   .secret-months { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 }
+
+/* To-do: each day split into 6 AM–3 PM / 3 PM–10 PM / 10 PM–4 AM */
+.todo-part { --part: #d97706; display: grid; gap: 6px; padding: 6px 6px 8px; border-radius: 14px; background: color-mix(in srgb, var(--surface) 55%, transparent); border: 1.5px solid transparent; transition: background 0.15s, border-color 0.15s; }
+.todo-part.part-evening { --part: #e11d48; }
+.todo-part.part-night { --part: #6366f1; }
+.todo-part.over { background: color-mix(in srgb, var(--primary) 9%, transparent); border-color: color-mix(in srgb, var(--primary) 45%, transparent); }
+.todo-part.now { border-color: color-mix(in srgb, var(--part) 45%, transparent); background: color-mix(in srgb, var(--part) 6%, var(--surface)); }
+.todo-part-head { display: flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 2px 0 4px; color: color-mix(in srgb, var(--part) 80%, var(--ink)); }
+.todo-part-label { font-size: 0.78rem; font-weight: 800; color: var(--ink-2); white-space: nowrap; }
+.todo-part-now { font-style: normal; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; padding: 1px 7px; border-radius: 999px; background: var(--part); color: #fff; }
+.todo-part-count { margin-left: auto; font-size: 0.74rem; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.todo-part-add { width: 26px; height: 26px; margin-left: auto; color: var(--ink-3); }
+.todo-part-count + .todo-part-add { margin-left: 0; }
+.todo-part-drop { margin: 0; padding: 8px; border: 1.5px dashed var(--line-2); border-radius: 10px; text-align: center; font-size: 0.75rem; font-weight: 600; color: var(--ink-3); }
+.todo-part > .todo-sec { margin: 0; }
+.todo-part > .todo-add { margin-top: 2px; }
+.todo-part + .todo-sec.sec-done { margin-top: 4px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--ink) 9%, transparent); }
+/* keep parts inside narrow (7-across) columns */
+.todo-part, .todo-part > .todo-sec { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.todo-part-head { flex-wrap: wrap; row-gap: 2px; }
+.todo-col > .todo-sec { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+/* tighter nesting so cards keep their width inside a part */
+.todo-col:has(.todo-part) { padding-left: 8px; padding-right: 8px; }
+.todo-part { padding: 6px 4px; gap: 4px; }
+.todo-part-head { gap: 4px; padding: 0 0 0 4px; }
+.todo-part-label { font-size: 0.74rem; }
+.todo-part-add { width: 24px; height: 24px; }
+.todo-part > .todo-sec { padding: 2px; }
+.todo-part .todo-sec-head { white-space: nowrap; overflow: hidden; }
+.todo-part .todo-sec + .todo-sec { margin-top: 6px; padding-top: 8px; }

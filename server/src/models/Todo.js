@@ -1,6 +1,7 @@
 // Weekly to-do board (private, dashboard only).
 //  • TodoCategory — e.g. Gym, Design; a colour and a weekly target (number of cards to finish).
-//  • TodoTask     — one card (weight 1) in a week (weekStart = that Monday) on a day (0 = Mon … 6 = Sun).
+//  • TodoTask     — one card (weight 1) in a week (weekStart = that Monday) on a day (0 = Mon … 6 = Sun),
+//    in a part of that day: morning 6 AM–3 PM, evening 3 PM–10 PM, night 10 PM–4 AM.
 //    Unfinished cards from earlier weeks roll over to the current week's Monday (carriedFrom remembers
 //    the week they were first planned for).
 import { Schema, model, str, toJSON } from './_shared.js';
@@ -29,6 +30,7 @@ const taskSchema = new Schema(
     categoryId: { type: Schema.Types.ObjectId, ref: 'TodoCategory', default: null },
     weekStart: { ...week, required: true, index: true },
     day: { type: Number, min: 0, max: 6, default: 0 },
+    slot: { type: String, enum: ['morning', 'evening', 'night'], default: 'morning' },
     order: { type: Number, default: 0 },
     priority: { type: String, enum: ['high', 'medium', 'low', null], default: null },
     done: { type: Boolean, default: false },

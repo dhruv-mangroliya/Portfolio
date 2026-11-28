@@ -584,6 +584,31 @@ describe('to-do yearly goals', () => {
 });
 
 
+describe('to-do: day parts and sending to next week', () => {
+  test('slot defaults to morning, can change; next week = end of that day, carried over', async () => {
+    const agent = await signedIn();
+    const T = '/api/v1/admin/todo';
+    const a = (await agent.post(`${T}/tasks`).send({ title: 'Read', weekStart: '2026-06-01', day: 2 }).expect(201)).body.task;
+    assert.equal(a.slot, 'morning');
+    const b = (await agent.post(`${T}/tasks`).send({ title: 'Walk', weekStart: '2026-06-01', day: 2, slot: 'night' }).expect(201)).body.task;
+    assert.equal(b.slot, 'night');
+    await agent.post(`${T}/tasks`).send({ title: 'x', weekStart: '2026-06-01', slot: 'noon' }).expect(400);
+    assert.equal((await agent.patch(`${T}/tasks/${a.id}`).send({ slot: 'evening' }).expect(200)).body.task.slot, 'evening');
+
+    await agent.post(`${T}/tasks`).send({ title: 'Already there', weekStart: '2026-06-08', day: 2, order: 50 }).expect(201);
+    const moved = (await agent.patch(`${T}/tasks/${a.id}`).send({ weekStart: '2026-06-08' }).expect(200)).body.task;
+    assert.equal(moved.weekStart, '2026-06-08');
+    assert.equal(moved.day, 2, 'same weekday');
+    assert.equal(moved.slot, 'evening', 'same part of the day');
+    assert.equal(moved.carriedFrom, '2026-06-01');
+    assert.ok(moved.order > 50, 'goes to the end of that day');
+    const again = (await agent.patch(`${T}/tasks/${a.id}`).send({ weekStart: '2026-06-15' }).expect(200)).body.task;
+    assert.equal(again.carriedFrom, '2026-06-01', 'remembers the first week');
+    const week = (await agent.get(`${T}/week/2026-06-01`).expect(200)).body.tasks.map((t) => t.title);
+    assert.deepEqual(week, ['Walk']);
+  });
+});
+
 describe('SDE-2 courses', () => {
   const S = '/api/v1/admin/sde';
   const realFetch = globalThis.fetch;
