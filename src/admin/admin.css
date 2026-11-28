@@ -1339,3 +1339,128 @@ a.sde-title:hover { color: var(--a-ink); text-decoration: underline; }
 .todo-part-count { flex: none; }
 .todo-part.now .todo-part-head { flex-wrap: wrap; }
 .todo-part-add { margin-left: auto; }
+
+/* ================================================================ Interviews
+   State colours are mixed with --ink / --surface, so they follow the dashboard theme (not the OS setting). */
+.iv-page { --ok: #16a34a; --bad: #dc2626; --wait: #d97706; }
+.iv-page h2 { display: flex; align-items: center; gap: 8px; font-size: 1.05rem; font-weight: 800; }
+.iv-none { margin: 0; color: var(--ink-3); font-size: 0.88rem; font-weight: 600; }
+.iv-count { padding: 1px 9px; border-radius: 999px; background: var(--a-soft); color: var(--a-ink); font-size: 0.78rem; }
+.iv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.iv-grid .full { grid-column: 1 / -1; }
+.iv-grid .ainput { min-width: 0; width: 100%; }
+.iv-form { display: grid; gap: 14px; padding: 20px 22px; animation: fade 0.15s ease; }
+.iv-form-head, .iv-form-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.iv-form-foot .goal-help { margin: 0; }
+.iv-form-foot .abtn { flex: none; }
+.iv-inline { display: grid; gap: 12px; padding: 14px; border-radius: 16px; background: var(--bg-2); }
+.iv-buttons { display: flex; justify-content: flex-end; gap: 8px; }
+
+.iv-update, .iv-upcoming { display: grid; gap: 10px; padding: 20px 22px; }
+.iv-update { border-left: 4px solid var(--wait); }
+.iv-update-row { display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap; }
+.iv-update-row small { color: var(--ink-3); font-weight: 600; }
+.iv-update-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.iv-next { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 16px; background: var(--bg-2); min-width: 0; }
+.iv-next.first { background: var(--a-soft); }
+.iv-date { display: grid; justify-items: center; flex: none; width: 56px; padding: 6px 0; border-radius: 12px; background: var(--surface); line-height: 1.15; }
+.iv-date small { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-3); }
+.iv-date b { font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.iv-next-body { display: grid; gap: 2px; flex: 1; min-width: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.iv-next-body strong { font-weight: 800; overflow-wrap: anywhere; }
+.iv-next-body:hover strong { text-decoration: underline; }
+.iv-next-body > span { font-size: 0.86rem; color: var(--ink-2); font-weight: 600; }
+.iv-next-meta { display: flex; align-items: center; gap: 4px 6px; flex-wrap: wrap; }
+.iv-next-meta em { font-style: normal; font-weight: 800; color: var(--a-ink); margin-right: 6px; }
+.iv-next-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+
+.iv-companies { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.iv-company { display: grid; gap: 4px; justify-items: start; padding: 14px 16px; border: 2px solid transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; min-width: 0; }
+.iv-company.on { border-color: var(--a); }
+.iv-company strong, .iv-company-role { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.iv-company strong { font-weight: 800; }
+.iv-company-role { font-size: 0.82rem; color: var(--ink-3); font-weight: 600; }
+
+.iv-pill { --c: var(--a-ink); margin-top: 4px; padding: 2px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; background: color-mix(in srgb, var(--c) 13%, var(--surface)); color: color-mix(in srgb, var(--c) 70%, var(--ink)); }
+.iv-select { --c: var(--a-ink); width: auto; height: 34px; padding: 0 10px; border-radius: 10px; font-size: 0.84rem; font-weight: 700; background: color-mix(in srgb, var(--c) 11%, var(--surface)); color: color-mix(in srgb, var(--c) 70%, var(--ink)); border-color: color-mix(in srgb, var(--c) 30%, transparent); }
+.iv-pill.offer, .iv-select.offer, .iv-select.passed, .iv-round.passed { --c: var(--ok); }
+.iv-pill.rejected, .iv-select.rejected, .iv-select.failed, .iv-round.failed { --c: var(--bad); }
+.iv-select.waiting, .iv-round.waiting { --c: var(--wait); }
+.iv-pill.withdrawn, .iv-select.withdrawn, .iv-select.cancelled, .iv-round.cancelled { --c: var(--ink-3); }
+
+.iv-detail { display: grid; gap: 18px; padding: 22px; min-width: 0; scroll-margin-top: 80px; }
+.iv-detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.iv-page .iv-detail-head h2 { font-size: 1.3rem; overflow-wrap: anywhere; }
+.iv-detail-head p { margin-top: 2px; color: var(--ink-3); font-size: 0.88rem; font-weight: 600; }
+.iv-detail-actions { display: flex; align-items: center; gap: 4px; }
+.iv-detail-actions .icon-btn.on { background: var(--a-soft); color: var(--a-ink); }
+.iv-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: start; padding-top: 16px; border-top: 1px solid var(--line); }
+.iv-col { display: grid; gap: 12px; min-width: 0; }
+.iv-col-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.iv-col-head h3 { display: flex; align-items: center; gap: 8px; font-size: 1rem; font-weight: 800; }
+.iv-col-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.iv-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.iv-round, .iv-mail { --c: var(--a-ink); display: grid; gap: 6px; justify-items: start; padding: 12px 14px; border-radius: 14px; background: var(--bg-2); min-width: 0; }
+.iv-round { border-left: 4px solid var(--c); }
+.iv-round.cancelled strong { text-decoration: line-through; color: var(--ink-3); }
+.iv-round-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; width: 100%; min-width: 0; }
+.iv-round-top strong { font-weight: 800; overflow-wrap: anywhere; min-width: 0; }
+.iv-item-actions { display: flex; flex: none; margin: -4px -6px 0 0; }
+.iv-item-actions .icon-btn { width: 30px; height: 30px; }
+.iv-when { display: inline-flex; align-items: center; gap: 4px; font-size: 0.83rem; color: var(--ink-2); font-weight: 600; overflow-wrap: anywhere; }
+.iv-notes { margin: 0; font-size: 0.88rem; color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.iv-round-foot { display: flex; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+.iv-mail-head { display: grid; gap: 2px; flex: 1; min-width: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.iv-mail-head:hover strong { text-decoration: underline; }
+.iv-mail-body { width: 100%; max-height: 420px; overflow-y: auto; padding: 12px 14px; border-radius: 12px; background: var(--surface); font-size: 0.88rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.iv-mail-body a, .iv-notes a { color: var(--a-ink); text-decoration: underline; }
+
+@media (max-width: 860px) { .iv-cols { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) {
+  .iv-form-foot { flex-direction: column; align-items: stretch; }
+  .iv-detail, .iv-upcoming, .iv-update, .iv-form { padding: 16px; }
+  .iv-next { flex-wrap: wrap; }
+  .iv-next-body { flex-basis: calc(100% - 70px); }
+  .iv-next-actions { margin-left: 70px; }
+}
+
+/* Interviews: company tiles; details open in a panel over the page */
+.iv-companies-wrap { display: grid; gap: 12px; }
+.iv-companies { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.iv-company { gap: 6px; padding: 16px 18px; border: 2px solid transparent; border-top: 4px solid var(--c, var(--a-ink)); transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s; }
+.iv-company:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.iv-company:focus-visible { border-color: var(--a); }
+.iv-company.offer { --c: var(--ok); } .iv-company.rejected { --c: var(--bad); } .iv-company.withdrawn { --c: var(--ink-3); }
+.iv-company-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; width: 100%; min-width: 0; }
+.iv-company-top strong { font-size: 1.05rem; min-width: 0; }
+.iv-company-top .iv-pill { margin-top: 0; flex: none; }
+.iv-company-next { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; font-size: 0.82rem; font-weight: 700; color: var(--ink-3); }
+.iv-company-next.on { color: var(--a-ink); }
+.iv-company-counts { font-size: 0.76rem; font-weight: 600; color: var(--ink-3); }
+
+.iv-dialog-backdrop { position: fixed; inset: 0; z-index: 120; display: flex; justify-content: center; align-items: flex-start; padding: 40px 20px; overflow-y: auto; background: var(--scrim); backdrop-filter: blur(4px); animation: fade 0.15s; }
+.iv-dialog { width: min(1040px, 100%); margin: auto 0; border-radius: 24px; background: var(--surface); box-shadow: var(--shadow-lg); outline: none; animation: toast-in 0.25s var(--ease); }
+.iv-dialog .iv-detail { padding: 24px; }
+.iv-close { margin-left: 6px; }
+@media (max-width: 560px) {
+  .iv-dialog-backdrop { padding: 0; }
+  .iv-dialog { min-height: 100%; border-radius: 0; }
+  .iv-dialog .iv-detail { padding: 16px; }
+}
+
+/* To-do card actions: one ⋯ button in its own column (never over the tick box) + a floating menu */
+.todo-card { grid-template-columns: 22px minmax(0, 1fr) auto; }
+.todo-card.editing { grid-template-columns: 1fr; }
+.todo-more { width: 26px; height: 26px; margin: -3px -4px 0 0; color: var(--ink-3); }
+.todo-more.on, .todo-more:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.todo-menu { position: fixed; z-index: 140; width: 220px; display: grid; padding: 6px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-lg); border: 1px solid var(--line); animation: fade 0.12s; }
+.todo-menu > button, .todo-menu-move { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 0; border-radius: 9px; background: none; font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--ink); text-align: left; cursor: pointer; }
+.todo-menu > button:hover, .todo-menu > button:focus-visible, .todo-menu-move:hover, .todo-menu-move:focus-within { background: var(--bg-2); outline: none; }
+.todo-menu > button.danger { color: var(--red); }
+.todo-menu-move select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+/* ⋯ floats in the top-right corner (away from the tick box); the title just keeps clear of it */
+.todo-card { grid-template-columns: 20px minmax(0, 1fr); gap: 8px; padding: 9px 8px 9px 10px; }
+.todo-card .todo-check { width: 20px; height: 20px; }
+.todo-more { position: absolute; top: 5px; right: 4px; margin: 0; width: 24px; height: 24px; }
+.todo-card-body > p { padding-right: 18px; }

@@ -712,33 +712,72 @@ function Card({ t, cat, categories, dragging, onDragStart, onDragEnd, onToggle, 
           {t.carriedFrom && <span className="todo-carried" title={`First planned for the week of ${short(t.carriedFrom)}`}><Icon name="clock" size={11} /> Carried over</span>}
         </div>
       </div>
-      <div className="todo-card-tools">
-        {!t.done && (
-          <button type="button" className="icon-btn" onClick={onNextWeek} aria-label={`Send “${t.title}” to next week`} title="Send to next week">
-            <Icon name="arrow-right" size={14} />
-          </button>
-        )}
-        <label className="icon-btn todo-move" title="Move to another day or time">
-          <Icon name="calendar" size={14} />
-          <select
-            value={`${t.day}:${slotOf(t)}`}
-            onChange={(e) => {
-              const [d, slot] = e.target.value.split(':');
-              onMoveTo(Number(d), slot);
-            }}
-            aria-label={`Move “${t.title}” to another day or time`}
-          >
-            {DAYS.map((d, i) => (
-              <optgroup key={d} label={d}>
-                {SLOTS.map((sl) => <option key={sl.key} value={`${i}:${sl.key}`}>{d.slice(0, 3)} · {sl.label}</option>)}
-              </optgroup>
-            ))}
-          </select>
-        </label>
-        <button type="button" className="icon-btn" onClick={() => setEditing(true)} aria-label={`Edit “${t.title}”`}><Icon name="edit" size={14} /></button>
-        <button type="button" className="icon-btn danger" onClick={onDelete} aria-label={`Delete “${t.title}”`}><Icon name="trash" size={14} /></button>
-      </div>
+      <CardMenu t={t} onNextWeek={onNextWeek} onMoveTo={onMoveTo} onEdit={() => setEditing(true)} onDelete={onDelete} />
     </div>
+  );
+}
+
+/** The card's actions behind one ⋯ button, so nothing covers the tick box on narrow cards. The menu is
+ *  positioned on the page (fixed), so the board's sideways scrolling can't clip it. */
+function CardMenu({ t, onNextWeek, onMoveTo, onEdit, onDelete }) {
+  const [pos, setPos] = useState(null); // { top, left } while open
+  const btn = useRef(null);
+  const menu = useRef(null);
+  const close = () => setPos(null);
+
+  function toggle() {
+    if (pos) return close();
+    const r = btn.current.getBoundingClientRect();
+    const w = 220;
+    const h = t.done ? 140 : 190;
+    const below = r.bottom + 6 + h < window.innerHeight;
+    setPos({ top: below ? r.bottom + 6 : Math.max(8, r.top - 6 - h), left: Math.min(Math.max(8, r.right - w), window.innerWidth - w - 8) });
+  }
+  useEffect(() => {
+    if (!pos) return undefined;
+    menu.current?.querySelector('button, select')?.focus();
+    const away = (e) => !menu.current?.contains(e.target) && !btn.current?.contains(e.target) && close();
+    const key = (e) => { if (e.key === 'Escape') { close(); btn.current?.focus(); } };
+    document.addEventListener('mousedown', away);
+    document.addEventListener('keydown', key);
+    window.addEventListener('resize', close);
+    window.addEventListener('scroll', close, true);
+    return () => {
+      document.removeEventListener('mousedown', away);
+      document.removeEventListener('keydown', key);
+      window.removeEventListener('resize', close);
+      window.removeEventListener('scroll', close, true);
+    };
+  }, [pos]);
+  const pick = (fn) => () => { close(); fn(); };
+
+  return (
+    <>
+      <button ref={btn} type="button" className={cx('icon-btn todo-more', pos && 'on')} onClick={toggle} aria-haspopup="menu" aria-expanded={!!pos} aria-label={`Actions for “${t.title}”`} title="More">
+        <Icon name="more" size={16} strokeWidth={3} />
+      </button>
+      {pos && (
+        <div ref={menu} className="todo-menu" role="menu" style={{ top: pos.top, left: pos.left }} draggable onDragStart={(e) => e.preventDefault()}>
+          {!t.done && <button type="button" role="menuitem" onClick={pick(onNextWeek)}><Icon name="arrow-right" size={15} /> Send to next week</button>}
+          <label className="todo-menu-move" role="menuitem">
+            <Icon name="calendar" size={15} /> Move to…
+            <select
+              value={`${t.day}:${slotOf(t)}`}
+              onChange={(e) => { const [d, slot] = e.target.value.split(':'); close(); onMoveTo(Number(d), slot); }}
+              aria-label={`Move “${t.title}” to another day or time`}
+            >
+              {DAYS.map((d, i) => (
+                <optgroup key={d} label={d}>
+                  {SLOTS.map((sl) => <option key={sl.key} value={`${i}:${sl.key}`}>{d.slice(0, 3)} · {sl.label}</option>)}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+          <button type="button" role="menuitem" onClick={pick(onEdit)}><Icon name="edit" size={15} /> Edit</button>
+          <button type="button" role="menuitem" className="danger" onClick={pick(onDelete)}><Icon name="trash" size={15} /> Delete</button>
+        </div>
+      )}
+    </>
   );
 }
 

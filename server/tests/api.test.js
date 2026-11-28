@@ -745,3 +745,45 @@ describe('The Secret', () => {
     await agent.delete(`${X}/${h.id}`).expect(204);
   });
 });
+
+describe('interviews', () => {
+  const I = '/api/v1/admin/interviews';
+  test('company → rounds and mails: add, edit, delete, reject bad input', async () => {
+    await request(app).get(I).expect(401);
+    const agent = await signedIn();
+    await agent.post(I).send({ company: '' }).expect(400);
+    await agent.post(I).send({ company: 'X', jobUrl: 'javascript:alert(1)' }).expect(400);
+    let c = (await agent.post(I).send({ company: 'Acme', role: 'SDE-2' }).expect(201)).body.interview;
+    assert.equal(c.status, 'active');
+
+    await agent.post(`${I}/${c.id}/rounds`).send({ name: 'Round 1', at: 'tomorrow' }).expect(400);
+    await agent.post(`${I}/${c.id}/rounds`).send({ name: 'Round 1', at: '2026-12-02T10:00:00.000Z', link: 'meet.google.com/x' }).expect(400);
+    c = (await agent.post(`${I}/${c.id}/rounds`).send({ name: 'Round 1', at: '2026-12-02T10:00:00.000Z', link: 'https://meet.google.com/abc' }).expect(201)).body.interview;
+    const r = c.rounds[0];
+    assert.ok(r.id && !r._id, 'rounds expose id, not _id');
+    assert.equal(r.at, '2026-12-02T10:00:00.000Z');
+    assert.equal(r.minutes, 60);
+    assert.equal(r.result, 'upcoming');
+    c = (await agent.patch(`${I}/${c.id}/rounds/${r.id}`).send({ result: 'passed' }).expect(200)).body.interview;
+    assert.equal(c.rounds[0].result, 'passed');
+    assert.equal(c.rounds[0].link, 'https://meet.google.com/abc', 'a partial edit keeps the other fields');
+    await agent.patch(`${I}/${c.id}/rounds/${r.id}`).send({ result: 'maybe' }).expect(400);
+
+    await agent.post(`${I}/${c.id}/mails`).send({ from: 'hr@acme.com' }).expect(400); // nothing to show
+    await agent.post(`${I}/${c.id}/mails`).send({ subject: 'x', date: '2026-02-31' }).expect(400);
+    c = (await agent.post(`${I}/${c.id}/mails`).send({ subject: 'Interview invite', from: 'hr@acme.com', date: '2026-11-28', body: 'Hi <b>Dhruv</b>' }).expect(201)).body.interview;
+    const m = c.mails[0];
+    assert.equal(m.body, 'Hi <b>Dhruv</b>', 'stored as plain text');
+    await agent.patch(`${I}/${c.id}/mails/${m.id}`).send({ subject: '', body: '' }).expect(400);
+    c = (await agent.get(I).expect(200)).body.interviews.find((x) => x.id === c.id);
+    assert.equal(c.mails[0].subject, 'Interview invite', 'a rejected edit changes nothing');
+
+    await agent.delete(`${I}/${c.id}/mails/${r.id}`).expect(404); // a round id is not a mail id
+    c = (await agent.delete(`${I}/${c.id}/mails/${m.id}`).expect(200)).body.interview;
+    assert.equal(c.mails.length, 0);
+    c = (await agent.patch(`${I}/${c.id}`).send({ status: 'offer' }).expect(200)).body.interview;
+    assert.equal(c.role, 'SDE-2');
+    await agent.delete(`${I}/${c.id}`).expect(204);
+    await agent.delete(`${I}/${c.id}`).expect(404);
+  });
+});

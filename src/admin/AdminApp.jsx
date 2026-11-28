@@ -18,6 +18,7 @@ import Todo from './pages/Todo.jsx';
 import Money from './pages/Money.jsx';
 import Sde from './pages/Sde.jsx';
 import Secret from './pages/Secret.jsx';
+import Interviews from './pages/Interviews.jsx';
 import { COLLECTIONS } from './schema.js';
 import { ConfirmProvider, ErrorBox, ToastProvider } from './ui.jsx';
 import { useNoIndex } from './hooks.js';
@@ -113,6 +114,7 @@ function Shell() {
             <SideLink to="/admin/diet" icon="apple" accent="lime">Diet & meals</SideLink>
             <SideLink to="/admin/todo" icon="check" accent="cyan">To-do</SideLink>
             <SideLink to="/admin/sde" icon="graduation" accent="blue">SDE-2</SideLink>
+            <SideLink to="/admin/interviews" icon="briefcase" accent="pink">Interviews</SideLink>
             <SideLink to="/admin/money" icon="wallet" accent="lime">Money</SideLink>
             <SideLink to="/admin/secret" icon="lock" accent="violet">The Secret</SideLink>
 
@@ -162,6 +164,7 @@ function Shell() {
               <Route path="todo" element={<Todo />} />
               <Route path="money" element={<Money />} />
               <Route path="sde" element={<Sde />} />
+              <Route path="interviews" element={<Interviews />} />
               <Route path="secret" element={<Secret />} />
               <Route path="*" element={<Navigate to="/admin" replace />} />
             </Routes>

@@ -90,6 +90,15 @@ export const api = {
   moveSdeItem: (id, n, to) => request('POST', `/admin/sde/${id}/items/${n}/move`, { to }),
   deleteSdeItem: (id, n) => request('DELETE', `/admin/sde/${id}/items/${n}`),
 
+  // Interviews — kind: 'rounds' | 'mails'. Every write returns the whole updated company.
+  interviews: () => request('GET', '/admin/interviews'),
+  addInterview: (data) => request('POST', '/admin/interviews', data),
+  updateInterview: (id, data) => request('PATCH', `/admin/interviews/${id}`, data),
+  deleteInterview: (id) => request('DELETE', `/admin/interviews/${id}`),
+  addInterviewItem: (id, kind, data) => request('POST', `/admin/interviews/${id}/${kind}`, data),
+  updateInterviewItem: (id, kind, sub, data) => request('PATCH', `/admin/interviews/${id}/${kind}/${sub}`, data),
+  deleteInterviewItem: (id, kind, sub) => request('DELETE', `/admin/interviews/${id}/${kind}/${sub}`),
+
   // The Secret (passcode-locked, same code as Money)
   secret: () => request('GET', '/admin/secret'),
   addSecret: (data) => request('POST', '/admin/secret', data),

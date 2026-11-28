@@ -12,6 +12,7 @@ import { mediaAdminRoutes } from '../modules/media/media.admin.routes.js';
 import { dietRoutes } from '../modules/diet/diet.routes.js';
 import { todoRoutes } from '../modules/todo/todo.routes.js';
 import { moneyRoutes } from '../modules/money/money.routes.js';
+import { interviewRoutes } from '../modules/interviews/interviews.routes.js';
 import { secretRoutes } from '../modules/secret/secret.routes.js';
 import { sdeRoutes } from '../modules/sde/sde.routes.js';
 import { weightRoutes } from '../modules/weight/weight.routes.js';
@@ -52,6 +53,7 @@ export function apiV1() {
   admin.use('/todo', todoRoutes);
   admin.use('/money', moneyRoutes);
   admin.use('/sde', sdeRoutes);
+  admin.use('/interviews', interviewRoutes);
   admin.use('/secret', secretRoutes);
   admin.use('/collections/:collection', collectionRoutes);
   api.use('/admin', admin);
