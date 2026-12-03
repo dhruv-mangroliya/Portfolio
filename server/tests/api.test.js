@@ -746,6 +746,22 @@ describe('The Secret', () => {
   });
 });
 
+describe('diet: priority foods', () => {
+  test('a food can be marked priority; it defaults to off and survives a save', async () => {
+    const agent = await signedIn();
+    const { plan } = (await agent.get('/api/v1/admin/diet/plan').expect(200)).body;
+    assert.equal(plan.sessions[0].items[0].priority, false);
+    plan.sessions[0].items[0].priority = true;
+    delete plan.sessions[0].items[1]?.priority; // older clients may not send it
+    const body = { sessions: plan.sessions, supplements: plan.supplements, preparations: plan.preparations };
+    const saved = (await agent.put('/api/v1/admin/diet/plan').send(body).expect(200)).body.plan;
+    assert.equal(saved.sessions[0].items[0].priority, true);
+    if (saved.sessions[0].items[1]) assert.equal(saved.sessions[0].items[1].priority, false);
+    body.sessions[0].items[0].priority = 'yes';
+    await agent.put('/api/v1/admin/diet/plan').send(body).expect(400);
+  });
+});
+
 describe('interviews', () => {
   const I = '/api/v1/admin/interviews';
   test('company → rounds and mails: add, edit, delete, reject bad input', async () => {

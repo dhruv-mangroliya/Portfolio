@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../api.js';
 import Icon from '../../shared/Icon.jsx';
+import { cx } from '../../shared/utils.js';
 import { useUnsavedGuard } from '../hooks.js';
 import { ErrorBox, PageHeader, Spinner, useConfirm, useToast } from '../ui.jsx';
 
@@ -83,7 +84,7 @@ export default function DietPlan() {
     <form className="page page-narrow diet-plan" onSubmit={save} noValidate>
       <PageHeader
         title="Customise diet plan"
-        subtitle="Your sessions, foods, supplements and prep — the checklist you tick each day."
+        subtitle="Your sessions, foods, supplements and prep — the checklist you tick each day. ★ marks a priority food."
         icon="apple"
         accent="lime"
         back={<Link to="/admin/diet" className="icon-btn" aria-label="Back to today"><Icon name="arrow-left" size={20} /></Link>}
@@ -122,19 +123,29 @@ export default function DietPlan() {
                   <span>Food</span><span>Quantity</span><span>Protein g</span><span>kcal</span><span />
                 </div>
                 {s.items.map((it, ii) => (
-                  <div key={it.id} className="plan-item">
+                  <div key={it.id} className={cx('plan-item', it.priority && 'is-priority')}>
                     <input className="ainput" value={it.name} maxLength={80} placeholder="Food" aria-label="Food name" onChange={(e) => setItem(si, ii, { name: e.target.value })} />
                     <input className="ainput" value={it.quantity} maxLength={60} placeholder="e.g. 100 g" aria-label="Quantity" onChange={(e) => setItem(si, ii, { quantity: e.target.value })} />
                     <input className="ainput" type="number" min="0" inputMode="decimal" value={it.protein} aria-label="Protein in grams" onChange={(e) => setItem(si, ii, { protein: num(e.target.value) })} />
                     <input className="ainput" type="number" min="0" inputMode="decimal" value={it.calories} aria-label="Calories" onChange={(e) => setItem(si, ii, { calories: num(e.target.value) })} />
                     <div className="plan-tools">
+                      <button
+                        type="button"
+                        className={cx('icon-btn plan-star', it.priority && 'on')}
+                        onClick={() => setItem(si, ii, { priority: !it.priority })}
+                        aria-pressed={!!it.priority}
+                        aria-label={`${it.priority ? 'Remove' : 'Mark'} ${it.name || 'item'} as priority`}
+                        title={it.priority ? 'Priority — click to remove' : 'Mark as priority'}
+                      >
+                        <Icon name="star" size={15} className={it.priority ? 'filled' : ''} />
+                      </button>
                       <button type="button" className="icon-btn" onClick={() => setSession(si, (x) => ({ ...x, items: move(x.items, ii, -1) }))} disabled={ii === 0} aria-label="Move up"><Icon name="arrow-up" size={15} /></button>
                       <button type="button" className="icon-btn" onClick={() => setSession(si, (x) => ({ ...x, items: move(x.items, ii, 1) }))} disabled={ii === s.items.length - 1} aria-label="Move down"><Icon name="arrow-down" size={15} /></button>
                       <button type="button" className="icon-btn danger" onClick={() => setSession(si, (x) => ({ ...x, items: x.items.filter((_, k) => k !== ii) }))} aria-label={`Remove ${it.name || 'item'}`}><Icon name="trash" size={15} /></button>
                     </div>
                   </div>
                 ))}
-                <button type="button" className="abtn abtn-sm plan-add" onClick={() => setSession(si, (x) => ({ ...x, items: [...x.items, { id: newId(), name: '', quantity: '', protein: 0, calories: 0 }] }))}>
+                <button type="button" className="abtn abtn-sm plan-add" onClick={() => setSession(si, (x) => ({ ...x, items: [...x.items, { id: newId(), name: '', quantity: '', protein: 0, calories: 0, priority: false }] }))}>
                   <Icon name="plus" size={15} /> Add food
                 </button>
               </div>

@@ -18,7 +18,7 @@ const zDate = z
 const zId = z.string().trim().min(1).max(60);
 const zAmount = z.coerce.number({ invalid_type_error: 'Enter a number.' }).min(0, 'Can’t be negative.').max(20000, 'Too large.');
 
-const zFood = z.object({ id: zId, name: zRequired(80, 'Name'), protein: zAmount, calories: zAmount, quantity: zText(60) });
+const zFood = z.object({ id: zId, name: zRequired(80, 'Name'), protein: zAmount, calories: zAmount, quantity: zText(60), priority: z.boolean().default(false) });
 const planBody = z.object({
   sessions: z
     .array(z.object({ id: zId, name: zRequired(80, 'Session name'), target: z.object({ protein: zAmount, calories: zAmount }), items: z.array(zFood).max(60) }))

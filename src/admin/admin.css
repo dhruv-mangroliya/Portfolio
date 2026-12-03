@@ -1464,3 +1464,37 @@ a.sde-title:hover { color: var(--a-ink); text-decoration: underline; }
 .todo-card .todo-check { width: 20px; height: 20px; }
 .todo-more { position: absolute; top: 5px; right: 4px; margin: 0; width: 24px; height: 24px; }
 .todo-card-body > p { padding-right: 18px; }
+
+/* Diet: priority foods (★). Colours mix with the theme's own ink/surface, so they suit light and dark themes. */
+.icon.filled path, svg.filled path { fill: currentColor; }
+.diet-page, .diet-plan { --prio: #d97706; }
+.plan-item { grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) 90px 90px 146px; }
+.plan-star { color: var(--ink-3); }
+.plan-star.on { color: var(--prio); background: color-mix(in srgb, var(--prio) 14%, var(--surface)); }
+.plan-item.is-priority > .ainput:first-child { border-color: color-mix(in srgb, var(--prio) 55%, transparent); }
+
+.diet-item.priority { background: color-mix(in srgb, var(--prio) 10%, var(--surface)); box-shadow: inset 3px 0 0 var(--prio); }
+.diet-item.priority:hover { background: color-mix(in srgb, var(--prio) 16%, var(--surface)); }
+.diet-item.priority.on { background: transparent; box-shadow: none; }
+.diet-star { color: var(--prio); margin-right: 5px; vertical-align: -1px; flex: none; }
+.diet-item .name { min-width: 0; }
+
+.diet-priority { display: grid; gap: 10px; padding: 16px 18px; border: 1.5px solid color-mix(in srgb, var(--prio) 40%, transparent); background: color-mix(in srgb, var(--prio) 7%, var(--surface)); }
+.diet-priority header { display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap; }
+.diet-priority h2 { display: flex; align-items: center; gap: 8px; font-size: 1rem; font-weight: 800; }
+.diet-priority h2 .icon { color: var(--prio); }
+.diet-priority-count { display: inline-flex; align-items: center; gap: 5px; font-size: 0.84rem; font-weight: 800; color: color-mix(in srgb, var(--prio) 70%, var(--ink)); }
+.diet-priority.all { border-color: color-mix(in srgb, #16a34a 40%, transparent); background: color-mix(in srgb, #16a34a 7%, var(--surface)); }
+.diet-priority.all .diet-priority-count, .diet-priority.all h2 .icon { color: color-mix(in srgb, #16a34a 75%, var(--ink)); }
+.diet-priority-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.diet-priority-item { position: relative; display: inline-flex; align-items: center; gap: 9px; padding: 8px 14px 8px 9px; border-radius: 12px; background: var(--surface); border: 1.5px solid color-mix(in srgb, var(--prio) 35%, transparent); cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+.diet-priority-item:hover { border-color: var(--prio); }
+.diet-priority-item input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.diet-priority-item input:focus-visible + .tick { box-shadow: 0 0 0 3px color-mix(in srgb, var(--prio) 35%, transparent); }
+.diet-priority-item .tick { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; border: 2px solid color-mix(in srgb, var(--prio) 60%, var(--line-2)); color: transparent; flex: none; }
+.diet-priority-item .name { display: grid; font-weight: 700; font-size: 0.9rem; line-height: 1.25; }
+.diet-priority-item .name small { font-size: 0.72rem; font-weight: 600; color: var(--ink-3); }
+.diet-priority-item.on { border-color: transparent; background: color-mix(in srgb, var(--ink) 5%, var(--surface)); }
+.diet-priority-item.on .tick { background: #16a34a; border-color: #16a34a; color: #fff; }
+.diet-priority-item.on .name { color: var(--ink-3); text-decoration: line-through; }
+@media (max-width: 720px) { .diet-priority-item { flex: 1 1 100%; } }

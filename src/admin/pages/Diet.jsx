@@ -170,6 +170,8 @@ export default function Diet() {
             </div>
           </div>
 
+          <PriorityCard plan={plan} ticked={ticked} onToggle={toggleItem} />
+
           <div className="diet-grid">
             <div className="diet-sessions">
               {plan.sessions.map((s) => {
@@ -191,10 +193,13 @@ export default function Diet() {
                           const on = ticked.has(it.id);
                           return (
                             <li key={it.id}>
-                              <label className={cx('diet-item', on && 'on')}>
+                              <label className={cx('diet-item', on && 'on', it.priority && 'priority')}>
                                 <input type="checkbox" checked={on} onChange={() => toggleItem(s, it)} />
                                 <span className="tick" aria-hidden="true"><Icon name="check" size={14} strokeWidth={3} /></span>
-                                <span className="name">{it.name}{it.quantity && <small>{it.quantity}</small>}</span>
+                                <span className="name">
+                                  {it.priority && <Icon name="star" size={13} className="diet-star filled" aria-label="Priority" />}
+                                  {it.name}{it.quantity && <small>{it.quantity}</small>}
+                                </span>
                                 <span className="nums"><b>{n0(it.protein)}</b>g</span>
                                 <span className="nums"><b>{n0(it.calories)}</b> kcal</span>
                               </label>
@@ -241,6 +246,36 @@ export default function Diet() {
         </>
       )}
     </div>
+  );
+}
+
+/** Priority foods (★ in Customise plan), gathered at the top with what's still left today. */
+function PriorityCard({ plan, ticked, onToggle }) {
+  const list = plan.sessions.flatMap((s) => s.items.filter((it) => it.priority).map((it) => ({ s, it })));
+  if (!list.length) return null;
+  const done = list.filter(({ it }) => ticked.has(it.id)).length;
+  const all = done === list.length;
+  return (
+    <section className={cx('card diet-priority', all && 'all')} aria-labelledby="diet-priority-title">
+      <header>
+        <h2 id="diet-priority-title"><Icon name="star" size={16} className="filled" /> Priority today</h2>
+        <span className="diet-priority-count">{all ? <><Icon name="check" size={14} strokeWidth={3} /> All {list.length} done</> : `${done} of ${list.length} done · ${list.length - done} left`}</span>
+      </header>
+      <ul className="diet-priority-list">
+        {list.map(({ s, it }) => {
+          const on = ticked.has(it.id);
+          return (
+            <li key={it.id}>
+              <label className={cx('diet-priority-item', on && 'on')}>
+                <input type="checkbox" checked={on} onChange={() => onToggle(s, it)} />
+                <span className="tick" aria-hidden="true"><Icon name="check" size={13} strokeWidth={3} /></span>
+                <span className="name">{it.name}<small>{s.name}</small></span>
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

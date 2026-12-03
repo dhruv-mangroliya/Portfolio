@@ -5,7 +5,8 @@
 import { Schema, model, toJSON } from './_shared.js';
 
 const num = { type: Number, default: 0, min: 0 };
-const food = { id: String, name: String, protein: num, calories: num, quantity: { type: String, default: '' } };
+// priority: a must-have food, highlighted on the daily page until it's ticked.
+const food = { id: String, name: String, protein: num, calories: num, quantity: { type: String, default: '' }, priority: { type: Boolean, default: false } };
 
 const planSchema = new Schema(
   {
