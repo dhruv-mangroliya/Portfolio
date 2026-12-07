@@ -52,15 +52,15 @@ export default function Accounts() {
   }
 
   return (
-    <div className="page page-narrow acc-page">
+    <div className="page page-narrow usr-page">
       <PageHeader title="Accounts" subtitle="Give friends their own private trackers — without access to your website." icon="user" accent="pink" />
 
-      <div className="card acc-link">
+      <div className="card usr-link">
         <Icon name="external" size={18} />
-        <span>
-          Friends sign in with the small <b>Sign in</b> button at the bottom of your website
-          <small>Or with this link: {loginUrl()}. They see only their own trackers — your data, inbox and website settings stay hidden from them.</small>
-        </span>
+        <div className="usr-link-text">
+          <p>Friends sign in with the small <b>Sign in</b> button at the bottom of your website.</p>
+          <small>Or with this link: <span className="usr-url">{loginUrl()}</span>. They see only their own trackers — your data, inbox and website settings stay hidden from them.</small>
+        </div>
         <button type="button" className="abtn abtn-sm" onClick={copyLink}>Copy link</button>
       </div>
 
@@ -69,21 +69,21 @@ export default function Accounts() {
       {error && <ErrorBox error={error} onRetry={load} />}
       {!users && !error && <Spinner />}
       {users && (
-        <section className="card acc-list-card">
+        <section className="card usr-list-card">
           <h2 className="form-section-title"><Icon name="user" size={18} /> Friends’ accounts <span className="iv-count">{users.length}</span></h2>
-          {!users.length && <p className="acc-none">No accounts yet.</p>}
-          <ul className="acc-list">
+          {!users.length && <p className="usr-none">No accounts yet.</p>}
+          <ul className="usr-list">
             {users.map((u) => (
-              <li key={u.id} className="acc-row">
-                <span className="acc-avatar" aria-hidden="true">{(u.name || u.username).slice(0, 1).toUpperCase()}</span>
-                <div className="acc-main">
+              <li key={u.id} className="usr-row">
+                <span className="usr-avatar" aria-hidden="true">{(u.name || u.username).slice(0, 1).toUpperCase()}</span>
+                <div className="usr-main">
                   <strong>{u.name || u.username}</strong>
                   <span>
                     Username <b>{u.username}</b> · Last signed in {when(u.lastLoginAt)} · {u.hasPasscode ? 'Passcode set' : 'No passcode yet'}
                   </span>
                   {resetting === u.id && <NewPassword user={u} onDone={(x) => { if (x) replace(x); setResetting(null); }} />}
                 </div>
-                <div className="acc-actions">
+                <div className="usr-actions">
                   <button type="button" className={cx('abtn abtn-sm', resetting === u.id && 'on')} onClick={() => setResetting(resetting === u.id ? null : u.id)}>New password</button>
                   <button type="button" className="abtn abtn-sm" onClick={() => resetPasscode(u)} disabled={!u.hasPasscode} title={u.hasPasscode ? '' : 'They haven’t chosen one yet'}>Reset passcode</button>
                   <button type="button" className="icon-btn danger" onClick={() => remove(u)} aria-label={`Delete ${u.username}`} title="Delete account"><Icon name="trash" size={17} /></button>
@@ -122,25 +122,25 @@ function NewAccount({ onAdded }) {
   }
 
   return (
-    <form className="card form-card acc-new" onSubmit={submit} noValidate>
+    <form className="card form-card usr-new" onSubmit={submit} noValidate>
       <h2 className="form-section-title"><Icon name="plus" size={18} /> Create an account</h2>
       <div className="form-grid">
         <div className={cx('afield', err.name && 'has-error')}>
-          <label htmlFor="acc-name">Name <span className="sde-opt">(optional)</span></label>
-          <input id="acc-name" className="ainput" maxLength={60} value={form.name} onChange={set('name')} placeholder="e.g. Riya" />
+          <label htmlFor="usr-name">Name <span className="sde-opt">(optional)</span></label>
+          <input id="usr-name" className="ainput" maxLength={60} value={form.name} onChange={set('name')} placeholder="e.g. Riya" />
         </div>
         <div className={cx('afield', err.username && 'has-error')}>
-          <label htmlFor="acc-username">Username</label>
-          <input id="acc-username" className="ainput" maxLength={40} value={form.username} onChange={set('username')} autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="e.g. riya" />
+          <label htmlFor="usr-username">Username</label>
+          <input id="usr-username" className="ainput" maxLength={40} value={form.username} onChange={set('username')} autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="e.g. riya" />
           {err.username && <span className="err">{err.username}</span>}
         </div>
         <div className={cx('afield full', err.password && 'has-error')}>
-          <label htmlFor="acc-password">Password (min. 10 characters)</label>
+          <label htmlFor="usr-password">Password (min. 10 characters)</label>
           <span className="pw-wrap">
-            <input id="acc-password" className="ainput" type={show ? 'text' : 'password'} value={form.password} onChange={set('password')} autoComplete="new-password" />
+            <input id="usr-password" className="ainput" type={show ? 'text' : 'password'} value={form.password} onChange={set('password')} autoComplete="new-password" />
             <button type="button" className="icon-btn" onClick={() => setShow((v) => !v)} aria-label={show ? 'Hide password' : 'Show password'}><Icon name={show ? 'eyeOff' : 'eye'} size={18} /></button>
           </span>
-          {err.password ? <span className="err">{err.password}</span> : <span className="acc-hint">Share it with them privately. They can change it later in Settings.</span>}
+          {err.password ? <span className="err">{err.password}</span> : <span className="usr-hint">Share it with them privately. They can change it later in Settings.</span>}
         </div>
       </div>
       <div className="form-foot">
@@ -168,7 +168,7 @@ function NewPassword({ user, onDone }) {
     }
   }
   return (
-    <form className="acc-pw" onSubmit={submit} noValidate>
+    <form className="usr-pw" onSubmit={submit} noValidate>
       <input className={cx('ainput', err && 'is-bad')} type="text" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="New password (min. 10)" aria-label={`New password for ${user.username}`} autoComplete="off" autoFocus />
       <button className="abtn abtn-sm abtn-primary" disabled={busy || !password}>Save</button>
       <button type="button" className="abtn abtn-sm" onClick={() => onDone(null)}>Cancel</button>

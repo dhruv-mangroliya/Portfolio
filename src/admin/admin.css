@@ -1501,29 +1501,41 @@ a.sde-title:hover { color: var(--a-ink); text-decoration: underline; }
 .money-lock .money-lock-note { font-size: 0.8rem; }
 
 /* Accounts (friends' trackers) */
-.acc-link { display: flex; align-items: center; gap: 12px; padding: 16px 18px; flex-wrap: wrap; }
-.acc-link > .icon { color: var(--a-ink, var(--ink-2)); flex: none; }
-.acc-link span { display: grid; gap: 2px; flex: 1; min-width: 220px; overflow-wrap: anywhere; }
-.acc-link small { color: var(--ink-3); font-size: 0.82rem; }
-.acc-hint { font-size: 0.8rem; color: var(--ink-3); }
-.acc-list-card { padding: 22px 24px; display: grid; gap: 12px; }
-.acc-list-card .form-section-title { margin-bottom: 0; }
-.acc-none { margin: 0; color: var(--ink-3); }
-.acc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.acc-row { display: flex; align-items: flex-start; gap: 14px; padding: 14px; border-radius: 16px; background: var(--bg-2); flex-wrap: wrap; }
-.acc-avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--primary-soft, var(--surface)); color: var(--primary-ink, var(--ink)); font-weight: 800; flex: none; }
-.acc-main { display: grid; gap: 3px; flex: 1; min-width: 200px; }
-.acc-main strong { font-weight: 800; }
-.acc-main > span { font-size: 0.84rem; color: var(--ink-3); font-weight: 600; }
-.acc-main > span b { color: var(--ink-2); }
-.acc-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.acc-actions .abtn.on { background: var(--surface); border-color: var(--ink-3); }
-.acc-pw { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-.acc-pw .ainput { flex: 1; min-width: 180px; padding: 8px 12px; }
-.acc-pw .ainput.is-bad { border-color: var(--red); }
-.acc-pw .err { flex-basis: 100%; }
+.usr-link { display: flex; align-items: center; gap: 12px; padding: 16px 18px; flex-wrap: wrap; }
+.usr-link > .icon { color: var(--a-ink, var(--ink-2)); flex: none; }
+.usr-link-text { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.usr-link-text p { margin: 0; }
+.usr-link small { color: var(--ink-3); font-size: 0.82rem; }
+.usr-url { font-weight: 700; color: var(--ink-2); overflow-wrap: anywhere; }
+.usr-hint { font-size: 0.8rem; color: var(--ink-3); }
+.usr-list-card { padding: 22px 24px; display: grid; gap: 12px; }
+.usr-list-card .form-section-title { margin-bottom: 0; }
+.usr-none { margin: 0; color: var(--ink-3); }
+.usr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.usr-row { display: flex; align-items: flex-start; gap: 14px; padding: 14px; border-radius: 16px; background: var(--bg-2); flex-wrap: wrap; }
+.usr-avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--primary-soft, var(--surface)); color: var(--primary-ink, var(--ink)); font-weight: 800; flex: none; }
+.usr-main { display: grid; gap: 3px; flex: 1; min-width: 200px; }
+.usr-main strong { font-weight: 800; }
+.usr-main > span { font-size: 0.84rem; color: var(--ink-3); font-weight: 600; }
+.usr-main > span b { color: var(--ink-2); }
+.usr-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.usr-actions .abtn.on { background: var(--surface); border-color: var(--ink-3); }
+.usr-pw { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.usr-pw .ainput { flex: 1; min-width: 180px; padding: 8px 12px; }
+.usr-pw .ainput.is-bad { border-color: var(--red); }
+.usr-pw .err { flex-basis: 100%; }
 .settings-note { margin: -6px 0 14px; color: var(--ink-3); font-size: 0.88rem; }
 .page-narrow > .form-card + .form-card { margin-top: 0; }
+
+@media (max-width: 560px) {
+  .usr-link { flex-direction: column; align-items: flex-start; padding: 16px; gap: 10px; }
+  .usr-list-card { padding: 18px 16px; }
+  .usr-row { gap: 12px; padding: 12px; }
+  .usr-main { min-width: 0; flex: 1 1 calc(100% - 52px); }
+  .usr-actions { flex: 1 1 100%; justify-content: flex-start; padding-left: 52px; }
+  .usr-actions .icon-btn { margin-left: auto; }
+  .usr-new .form-foot .abtn { width: 100%; justify-content: center; }
+}
 
 /* Installed as an app (home screen, full screen): keep clear of the notch, status bar and home bar. */
 @media (display-mode: standalone) {
