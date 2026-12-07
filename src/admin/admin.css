@@ -1539,3 +1539,41 @@ a.sde-title:hover { color: var(--a-ink); text-decoration: underline; }
 @media (display-mode: standalone) and (max-width: 900px) {
   .topbar { padding-top: max(10px, env(safe-area-inset-top)); padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
 }
+
+/* Weight: phone layout */
+.weight-table .d-short { display: none; }
+@media (max-width: 560px) {
+  .weight-form { align-items: start; gap: 12px; padding: 18px; }
+  .weight-form .ainput { min-width: 0; width: 100%; }
+  .weight-toolbar { gap: 8px; }
+  .weight-toolbar .tabs { display: flex; width: 100%; justify-content: space-between; }
+  .weight-toolbar .tab { flex: 1; padding: 7px 0; text-align: center; font-size: 0.84rem; }
+  .weight-custom { width: 100%; }
+  .weight-custom .ainput { flex: 1; min-width: 0; }
+  .weight-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .weight-stat { padding: 11px 12px; border-radius: 16px; }
+  .weight-stat .k { font-size: 0.64rem; letter-spacing: 0.03em; }
+  .weight-stat .v { font-size: 1.02rem; gap: 3px; }
+  .weight-stat .v .icon { width: 14px; height: 14px; }
+  .weight-stat .s { font-size: 0.7rem; line-height: 1.3; }
+  .weight-chart-card .card-head { padding: 16px 16px 8px; gap: 8px; }
+  .axis-base { width: 100%; justify-content: space-between; gap: 6px; }
+  .axis-base > label { font-size: 0.78rem; }
+  .axis-base-input input { width: 44px; }
+  .weight-table-wrap { padding: 0 4px 6px; overflow-x: visible; }
+  .weight-table { font-size: 0.86rem; }
+  .weight-table th { padding: 8px 6px; font-size: 0.66rem; }
+  .weight-table td { padding: 7px 6px; }
+  .weight-table .d-long, .weight-table .hide-sm { display: none; }
+  .weight-table .d-short { display: inline; }
+  .weight-table .acts { white-space: nowrap; width: 1%; }
+  .weight-table .acts .icon-btn { width: 32px; height: 32px; }
+}
+@media (max-width: 560px) {
+  .weight-toolbar .tabs { padding: 3px; gap: 0; }
+  .weight-toolbar .tab { font-size: 0.8rem; padding: 7px 2px; min-width: 0; }
+  .axis-base-input { padding: 0 8px 0 2px; }
+  .axis-base-input input { width: 50px; font-size: 0.84rem; }
+  .axis-base-input input::placeholder { font-size: 0.8rem; }
+}
+@media (max-width: 380px) { .weight-toolbar .tab { font-size: 0.72rem; letter-spacing: -0.01em; } }

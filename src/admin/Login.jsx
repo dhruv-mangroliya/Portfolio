@@ -17,6 +17,7 @@ export default function Login({ area = 'admin' }) {
   const [form, setForm] = useState({ username: '', password: '' });
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [checking, setChecking] = useState(true); // already signed in? don't flash the form while finding out
   const [error, setError] = useState(state?.expired ? 'Your session expired — please sign in again.' : '');
 
   const target = state?.from?.startsWith(base) && state.from !== `${base}/login` ? state.from : base;
@@ -29,7 +30,7 @@ export default function Login({ area = 'admin' }) {
 
   // Already signed in? Skip the form.
   useEffect(() => {
-    api.me().then((u) => navigate(home(u), { replace: true })).catch(() => {});
+    api.me().then((u) => navigate(home(u), { replace: true })).catch(() => setChecking(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -45,6 +46,8 @@ export default function Login({ area = 'admin' }) {
       setBusy(false);
     }
   }
+
+  if (checking) return <div className="page-loader" aria-label="Loading" />;
 
   return (
     <div className="login">

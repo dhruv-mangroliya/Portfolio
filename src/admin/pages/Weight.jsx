@@ -293,8 +293,8 @@ export default function Weight() {
                     <tr>
                       <th scope="col">Date</th>
                       <th scope="col" className="num">Weight</th>
-                      <th scope="col" className="num">vs previous</th>
-                      <th scope="col" className="num">7-day avg</th>
+                      <th scope="col" className="num"><span className="d-long">vs previous</span><span className="d-short">Change</span></th>
+                      <th scope="col" className="num hide-sm">7-day avg</th>
                       <th scope="col"><span className="sr-only">Actions</span></th>
                     </tr>
                   </thead>
@@ -303,10 +303,13 @@ export default function Weight() {
                       const diff = e.prev ? e.weight - e.prev.weight : null;
                       return (
                         <tr key={e.date} className={cx(form.date === e.date && 'on')}>
-                          <td>{fmtDay(e.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</td>
+                          <td>
+                            <span className="d-long">{fmtDay(e.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                            <span className="d-short">{fmtDay(e.date, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+                          </td>
                           <td className="num strong">{e.weight.toFixed(1)}</td>
                           <td className="num">{diff == null ? '—' : `${diff > 0 ? '+' : diff < 0 ? '−' : '±'}${Math.abs(diff).toFixed(1)}`}</td>
-                          <td className="num">{e.trend.toFixed(1)}</td>
+                          <td className="num hide-sm">{e.trend.toFixed(1)}</td>
                           <td className="acts">
                             <button type="button" className="icon-btn" onClick={() => { pickDate(e.date); window.scrollTo({ top: 0, behavior: 'smooth' }); }} aria-label={`Edit ${fmtDay(e.date)}`}>
                               <Icon name="edit" size={16} />
