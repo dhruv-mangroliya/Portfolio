@@ -127,9 +127,10 @@ export default function DietPlan() {
                 {s.items.map((it, ii) => (
                   <div key={it.id} className={cx('plan-item', it.priority && 'is-priority')}>
                     <input className="ainput" value={it.name} maxLength={80} placeholder="Food" aria-label="Food name" onChange={(e) => setItem(si, ii, { name: e.target.value })} />
-                    <input className="ainput" value={it.quantity} maxLength={60} placeholder="e.g. 100 g" aria-label="Quantity" onChange={(e) => setItem(si, ii, { quantity: e.target.value })} />
-                    <input className="ainput" type="number" min="0" inputMode="decimal" value={it.protein} aria-label="Protein in grams" onChange={(e) => setItem(si, ii, { protein: num(e.target.value) })} />
-                    <input className="ainput" type="number" min="0" inputMode="decimal" value={it.calories} aria-label="Calories" onChange={(e) => setItem(si, ii, { calories: num(e.target.value) })} />
+                    {/* The small labels show only on phones, where the column headings are hidden. */}
+                    <label className="plan-cell"><span className="plan-lbl">Quantity</span><input className="ainput" value={it.quantity} maxLength={60} placeholder="e.g. 100 g" aria-label="Quantity" onChange={(e) => setItem(si, ii, { quantity: e.target.value })} /></label>
+                    <label className="plan-cell"><span className="plan-lbl">Protein g</span><input className="ainput" type="number" min="0" inputMode="decimal" value={it.protein} aria-label="Protein in grams" onChange={(e) => setItem(si, ii, { protein: num(e.target.value) })} /></label>
+                    <label className="plan-cell"><span className="plan-lbl">kcal</span><input className="ainput" type="number" min="0" inputMode="decimal" value={it.calories} aria-label="Calories" onChange={(e) => setItem(si, ii, { calories: num(e.target.value) })} /></label>
                     <div className="plan-tools">
                       <button
                         type="button"

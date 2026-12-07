@@ -1599,3 +1599,100 @@ input.ainput::-webkit-date-and-time-value { text-align: left; margin: 0; }
 input.ainput::-webkit-datetime-edit { padding: 0; }
 .weight-form .afield { align-content: start; }
 .weight-form .ainput { height: 48px; box-sizing: border-box; font-size: 16px; } /* 16px also stops iPhone zooming in on tap */
+
+/* ================================================================ To-do: calmer, more professional layout
+   (card and time-slot colours unchanged — only the structure around them) */
+
+/* week bar: one compact row */
+.todo-weekbar { padding: 10px 14px; gap: 8px; border-radius: 16px; }
+.todo-weektitle strong { font-size: 1rem; }
+.todo-weektitle span { font-size: 0.8rem; }
+.todo-weekdone { padding: 4px 10px; border-radius: 999px; background: var(--bg-2); font-size: 0.8rem; }
+.todo-weekdone b { font-size: 0.9rem; }
+
+/* category progress: slim chips in one row (scrolls sideways on phones) */
+.todo-progress { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.todo-progress::-webkit-scrollbar { display: none; }
+.todo-cat { flex: 0 0 auto; min-width: 168px; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 10px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line); box-shadow: none; }
+.todo-cat:hover { transform: none; border-color: color-mix(in srgb, var(--a) 45%, var(--line)); }
+.todo-cat.on { border-color: var(--a); box-shadow: 0 0 0 1px var(--a); }
+.todo-cat-head { font-size: 0.86rem; font-weight: 700; }
+.todo-cat strong { grid-column: 2; grid-row: 1; font-size: 0.86rem; font-weight: 800; }
+.todo-cat strong small { font-size: 0.78rem; }
+.todo-cat-bar { grid-column: 1 / -1; height: 4px; }
+.todo-cat-sub { display: none; }
+
+/* day columns: plain white panels with a clean header */
+.todo-board { gap: 10px; }
+.todo-col, .todo-col:has(.todo-part) { gap: 0; padding: 0 0 6px; min-height: 0; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: none; }
+.todo-col.today { border-color: color-mix(in srgb, var(--primary) 40%, var(--line)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 25%, transparent); }
+.todo-col.over { border-style: dashed; border-color: var(--primary); background: color-mix(in srgb, var(--primary) 4%, var(--surface)); }
+.todo-col-head { align-items: center; padding: 11px 12px 10px; border-bottom: 1px solid var(--line); }
+.todo-col.today .todo-col-head { background: color-mix(in srgb, var(--primary) 6%, var(--surface)); border-radius: 15px 15px 0 0; }
+.todo-col-head strong { font-size: 0.88rem; font-weight: 800; letter-spacing: -0.01em; }
+.todo-col-head small { font-size: 0.72rem; }
+.todo-col-head em { background: var(--bg-2); font-size: 0.7rem; padding: 2px 7px; }
+
+/* time slots: labelled sections, not boxes */
+.todo-part { padding: 8px 8px 6px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.todo-part::before { display: none; }
+.todo-part + .todo-part { border-top: 1px solid var(--line); }
+.todo-part-head { min-height: 22px; padding: 0 2px; gap: 6px; }
+.todo-part-head > svg:first-child, .todo-part-head > .icon:first-child { width: 11px; height: 11px; padding: 3px; border-radius: 6px; background: color-mix(in srgb, var(--part) 14%, var(--surface)); color: var(--part); }
+.todo-part-label { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: color-mix(in srgb, var(--part) 70%, var(--ink-2)); }
+.todo-part-now { font-size: 0.6rem; padding: 1px 6px; }
+.todo-part.now { background: color-mix(in srgb, var(--part) 5%, var(--surface)); box-shadow: inset 3px 0 0 var(--part); }
+.todo-part.over { background: color-mix(in srgb, var(--primary) 6%, var(--surface)); }
+.todo-part-add { width: 22px; height: 22px; color: var(--ink-3); opacity: 0.6; }
+.todo-part:hover .todo-part-add, .todo-part-add:focus-visible { opacity: 1; }
+.todo-part .todo-cards { gap: 6px; margin-top: 4px; }
+.todo-part-drop { padding: 6px; font-size: 0.72rem; }
+
+/* cards: keep the category colours, lighter frame */
+.todo-card { border-radius: 10px; padding: 8px 8px 8px 10px; gap: 8px; box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 8%, transparent); border-left-width: 3px; }
+.todo-card:hover { box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--ink) 22%, transparent); }
+.todo-card .todo-check { width: 18px; height: 18px; border-radius: 6px; margin-top: 1px; }
+.todo-card-body p { font-size: 0.86rem; font-weight: 600; line-height: 1.35; }
+.todo-meta { margin-top: 5px; }
+.todo-pill { font-size: 0.66rem; padding: 1px 7px; }
+.todo-carried { font-size: 0.66rem; padding: 1px 7px; }
+
+/* finished list at the bottom of each day */
+.todo-col > .todo-sec.sec-done { margin: 2px 8px 0; padding: 8px 2px 0; border-top: 1px solid var(--line); }
+.todo-col > .todo-sec.sec-done .todo-sec-head { font-size: 0.66rem; }
+.todo-col > .todo-sec.sec-done .todo-card { box-shadow: none; }
+
+/* phones */
+@media (max-width: 719px) {
+  .todo-board { grid-template-columns: repeat(7, 84vw); gap: 10px; }
+  .todo-weekbar { flex-wrap: nowrap; }
+  .todo-weektitle { flex: 1 1 auto; min-width: 0; }
+  .todo-weekdone { white-space: nowrap; }
+  .todo-cat { min-width: 150px; padding: 9px 12px; }
+}
+
+/* Customise diet plan: phone layout */
+.plan-cell { display: contents; }
+.plan-lbl { display: none; }
+@media (max-width: 720px) {
+  .diet-plan .form-card { padding: 16px; }
+  .plan-session-head { display: flex; align-items: center; gap: 6px; }
+  .plan-session-head .plan-session-name { flex: 1; min-width: 0; font-size: 1rem; padding: 10px 12px; }
+  .plan-session-head .plan-tools { flex: none; gap: 0; }
+  .plan-tools .icon-btn { width: 32px; height: 32px; }
+  .plan-target { display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: center; gap: 6px; font-size: 0.82rem; }
+  .plan-target label { display: contents; }
+  .plan-target .ainput { width: 100%; min-width: 0; padding: 8px 10px; }
+  .plan-target .help { grid-column: 1 / -1; }
+  .plan-item, .plan-item:not(.plan-item-head) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px; border-radius: 14px; background: var(--bg-2); }
+  .plan-item > .ainput:first-child { grid-column: 1 / -1; }
+  .plan-cell { display: grid; gap: 3px; min-width: 0; }
+  .plan-cell .ainput { width: 100%; min-width: 0; }
+  .plan-lbl { display: block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
+  .plan-item .plan-tools { grid-column: 1 / -1; display: flex; justify-content: flex-end; margin: -4px -4px -4px 0; }
+  .plan-simple-row { grid-template-columns: minmax(0, 1fr) repeat(3, 32px); gap: 4px; }
+  .plan-simple-row .ainput { min-width: 0; }
+  .diet-plan .save-bar { padding: 10px 14px; gap: 10px; flex-wrap: nowrap; }
+  .diet-plan .save-bar .save-state { font-size: 0.82rem; min-width: 0; }
+  .diet-plan .save-bar .abtn { flex: none; height: 40px; padding: 0 16px; margin-left: auto; }
+}
