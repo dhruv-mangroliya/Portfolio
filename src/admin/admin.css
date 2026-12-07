@@ -1577,3 +1577,13 @@ a.sde-title:hover { color: var(--a-ink); text-decoration: underline; }
   .axis-base-input input::placeholder { font-size: 0.8rem; }
 }
 @media (max-width: 380px) { .weight-toolbar .tab { font-size: 0.72rem; letter-spacing: -0.01em; } }
+
+/* iPhone Safari draws date boxes its own way (taller, centred text). Make them match the other inputs. */
+input.ainput[type='date'], input.ainput[type='datetime-local'], input.ainput[type='month'] {
+  -webkit-appearance: none; appearance: none; display: block; min-width: 0; width: 100%;
+  min-height: 46px; text-align: left; line-height: 1.3;
+}
+input.ainput::-webkit-date-and-time-value { text-align: left; margin: 0; }
+input.ainput::-webkit-datetime-edit { padding: 0; }
+.weight-form .afield { align-content: start; }
+.weight-form .ainput { height: 48px; box-sizing: border-box; font-size: 16px; } /* 16px also stops iPhone zooming in on tap */

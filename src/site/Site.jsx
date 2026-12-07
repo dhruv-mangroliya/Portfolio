@@ -30,6 +30,12 @@ let embedded = (() => {
 })();
 
 export default function Site({ notFound = false }) {
+  // Opened as an installed home-screen app (e.g. added from this page): a signed-in person goes
+  // straight to their trackers. Visitors and signed-out people just see the website.
+  useEffect(() => {
+    const standalone = window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (standalone && !notFound) api.me().then(() => window.location.replace('/app')).catch(() => {});
+  }, [notFound]);
   const [state, setState] = useState(() => {
     const data = embedded;
     embedded = null; // later visits to this page in the same tab fetch fresh data
