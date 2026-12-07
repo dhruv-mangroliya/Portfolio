@@ -16,5 +16,6 @@
   "theme_color": "#0f2c6b",
   "background_color": "#ffffff",
   "display": "standalone",
-  "start_url": "/"
+  "start_url": "/app?from=site",
+  "scope": "/"
 }

@@ -19,7 +19,12 @@ export default function AppEntry() {
         const base = user.role === 'member' ? '/others' : '/admin';
         navigate(`${base}/${lastTracker(user.role)}`, { replace: true });
       })
-      .catch(() => navigate('/others/login', { replace: true, state: { from: '/app' } }));
+      // Signed out: the dashboard app shows the sign-in page; an icon added from the website shows the website.
+      .catch(() =>
+        new URLSearchParams(window.location.search).get('from') === 'site'
+          ? window.location.replace('/')
+          : navigate('/others/login', { replace: true, state: { from: '/app' } })
+      );
   }, [navigate]);
   return <div className="page-loader" aria-label="Opening" />;
 }
