@@ -619,6 +619,11 @@ export function Footer({ profile }) {
           <a href="/contact">Contact</a>
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>
+          {/* For people with a dashboard account (the site owner and friends' trackers). The sign-in page
+              sends each account to its own area. nofollow: nothing there for search engines. */}
+          <a href="/others/login" className="footer-signin" rel="nofollow">
+            <Icon name="lock" size={13} /> Sign in
+          </a>
         </nav>
         <Socials socials={profile.socials} />
       </div>

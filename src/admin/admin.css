@@ -1498,3 +1498,44 @@ a.sde-title:hover { color: var(--a-ink); text-decoration: underline; }
 .diet-priority-item.on .tick { background: #16a34a; border-color: #16a34a; color: #fff; }
 .diet-priority-item.on .name { color: var(--ink-3); text-decoration: line-through; }
 @media (max-width: 720px) { .diet-priority-item { flex: 1 1 100%; } }
+.money-lock .money-lock-note { font-size: 0.8rem; }
+
+/* Accounts (friends' trackers) */
+.acc-link { display: flex; align-items: center; gap: 12px; padding: 16px 18px; flex-wrap: wrap; }
+.acc-link > .icon { color: var(--a-ink, var(--ink-2)); flex: none; }
+.acc-link span { display: grid; gap: 2px; flex: 1; min-width: 220px; overflow-wrap: anywhere; }
+.acc-link small { color: var(--ink-3); font-size: 0.82rem; }
+.acc-hint { font-size: 0.8rem; color: var(--ink-3); }
+.acc-list-card { padding: 22px 24px; display: grid; gap: 12px; }
+.acc-list-card .form-section-title { margin-bottom: 0; }
+.acc-none { margin: 0; color: var(--ink-3); }
+.acc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.acc-row { display: flex; align-items: flex-start; gap: 14px; padding: 14px; border-radius: 16px; background: var(--bg-2); flex-wrap: wrap; }
+.acc-avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--primary-soft, var(--surface)); color: var(--primary-ink, var(--ink)); font-weight: 800; flex: none; }
+.acc-main { display: grid; gap: 3px; flex: 1; min-width: 200px; }
+.acc-main strong { font-weight: 800; }
+.acc-main > span { font-size: 0.84rem; color: var(--ink-3); font-weight: 600; }
+.acc-main > span b { color: var(--ink-2); }
+.acc-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.acc-actions .abtn.on { background: var(--surface); border-color: var(--ink-3); }
+.acc-pw { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.acc-pw .ainput { flex: 1; min-width: 180px; padding: 8px 12px; }
+.acc-pw .ainput.is-bad { border-color: var(--red); }
+.acc-pw .err { flex-basis: 100%; }
+.settings-note { margin: -6px 0 14px; color: var(--ink-3); font-size: 0.88rem; }
+.page-narrow > .form-card + .form-card { margin-top: 0; }
+
+/* Installed as an app (home screen, full screen): keep clear of the notch, status bar and home bar. */
+@media (display-mode: standalone) {
+  .admin, .login, .admin-center { min-height: 100dvh; }
+  .sidebar { height: 100dvh; padding-top: max(20px, env(safe-area-inset-top)); padding-bottom: max(16px, env(safe-area-inset-bottom)); padding-left: max(16px, env(safe-area-inset-left)); }
+  .admin-content { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .login { padding-top: max(24px, env(safe-area-inset-top)); padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+  .login-back { display: none; } /* no website inside the app */
+  .toasts { bottom: calc(20px + env(safe-area-inset-bottom)); }
+  .modal-backdrop, .iv-dialog-backdrop { padding-top: max(20px, env(safe-area-inset-top)); padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+  .todo-menu { margin-bottom: env(safe-area-inset-bottom); }
+}
+@media (display-mode: standalone) and (max-width: 900px) {
+  .topbar { padding-top: max(10px, env(safe-area-inset-top)); padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
+}

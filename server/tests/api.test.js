@@ -40,6 +40,7 @@ before(async () => {
   await mongoose.connection.dropDatabase();
   await bootstrapDb();
   await User.create({ username: 'tester', passwordHash: await hashPassword(PASSWORD) });
+  await bootstrapDb(); // stores the site owner's passcode, as on a real start-up
 });
 
 after(async () => {
@@ -803,3 +804,136 @@ describe('interviews', () => {
     await agent.delete(`${I}/${c.id}`).expect(404);
   });
 });
+
+describe('friends’ accounts (members)', () => {
+  const U = '/api/v1/admin/users';
+  const login = async (username, password) => {
+    const agent = request.agent(app);
+    await agent.post('/api/v1/auth/login').send({ username, password }).expect(200);
+    return agent;
+  };
+
+  test('admin creates accounts; members can’t manage accounts or the website', async () => {
+    const admin = await signedIn();
+    await admin.post(U).send({ username: 'a b', password: 'long-enough-pw' }).expect(400);
+    await admin.post(U).send({ username: 'riya', password: 'short' }).expect(400);
+    await admin.post(U).send({ username: 'tester', password: 'long-enough-pw' }).expect(409); // the admin's own name
+    const { user } = (await admin.post(U).send({ username: 'Riya', name: 'Riya S', password: 'riya-password-1' }).expect(201)).body;
+    assert.equal(user.username, 'riya');
+    assert.equal(user.role, 'member');
+    assert.equal(user.hasPasscode, false);
+    assert.ok(!('passwordHash' in user) && !('lockHash' in user));
+    assert.deepEqual((await admin.get(U).expect(200)).body.users.map((u) => u.username), ['riya']);
+
+    const riya = await login('riya', 'riya-password-1');
+    assert.equal((await riya.get('/api/v1/auth/me').expect(200)).body.user.role, 'member');
+    for (const path of ['/users', '/profile', '/messages', '/dashboard', '/media', '/collections/projects']) {
+      await riya.get(`/api/v1/admin${path}`).expect(403);
+    }
+    await riya.post(U).send({ username: 'sneaky', password: 'long-enough-pw' }).expect(403);
+    await riya.put('/api/v1/admin/profile').send({ name: 'Hacked' }).expect(403);
+    await riya.get('/api/v1/admin/theme').expect(200); // colours only
+    await riya.put('/api/v1/admin/theme').send({}).expect(403);
+  });
+
+  test('each person sees only their own tracker data', async () => {
+    const admin = await signedIn();
+    await admin.post(U).send({ username: 'kabir', password: 'kabir-password-1' }).expect(201);
+    const kabir = await login('kabir', 'kabir-password-1');
+
+    // the same day for both: separate entries
+    await admin.put('/api/v1/admin/weight/2026-12-01').send({ weight: 80 }).expect(201);
+    await kabir.put('/api/v1/admin/weight/2026-12-01').send({ weight: 65 }).expect(201);
+    const mine = (await admin.get('/api/v1/admin/weight?from=2026-12-01&to=2026-12-01').expect(200)).body.entries;
+    const his = (await kabir.get('/api/v1/admin/weight?from=2026-12-01&to=2026-12-01').expect(200)).body.entries;
+    assert.deepEqual([mine.map((e) => e.weight), his.map((e) => e.weight)], [[80], [65]]);
+    assert.ok(!('owner' in his[0]), 'owner is not exposed');
+
+    // records found by id can't be reached across accounts
+    const task = (await admin.post('/api/v1/admin/todo/tasks').send({ title: 'Admin only', weekStart: '2026-11-30' }).expect(201)).body.task;
+    await kabir.patch(`/api/v1/admin/todo/tasks/${task.id}`).send({ done: true }).expect(404);
+    await kabir.delete(`/api/v1/admin/todo/tasks/${task.id}`).expect(404);
+    assert.equal((await kabir.get('/api/v1/admin/todo/week/2026-11-30').expect(200)).body.tasks.length, 0);
+    // SDE-2 and Interviews are the site owner's only
+    await admin.get('/api/v1/admin/interviews').expect(200);
+    await admin.get('/api/v1/admin/sde').expect(200);
+    await kabir.get('/api/v1/admin/interviews').expect(403);
+    await kabir.post('/api/v1/admin/interviews').send({ company: 'X' }).expect(403);
+    await kabir.get('/api/v1/admin/sde').expect(403);
+    await kabir.post('/api/v1/admin/sde').send({ title: 'X', items: [{ title: 'a', url: '' }] }).expect(403);
+
+    // each gets their own starter diet plan
+    const plan = (await kabir.get('/api/v1/admin/diet/plan').expect(200)).body.plan;
+    plan.sessions = plan.sessions.slice(0, 1);
+    await kabir.put('/api/v1/admin/diet/plan').send({ sessions: plan.sessions, supplements: plan.supplements, preparations: plan.preparations }).expect(200);
+    assert.ok((await admin.get('/api/v1/admin/diet/plan').expect(200)).body.plan.sessions.length > 1, 'admin plan untouched');
+  });
+
+  test('passcode: members choose their own; admin keeps theirs; reset; delete removes data', async () => {
+    const admin = await signedIn();
+    const { user } = (await admin.post(U).send({ username: 'meera', password: 'meera-password-1' }).expect(201)).body;
+    const meera = await login('meera', 'meera-password-1');
+    const money = (agent, code) => agent.get('/api/v1/admin/money').set('X-Money-Passcode', code);
+
+    assert.equal((await money(meera, MONEY_PASSCODE).expect(403)).body.error.code, 'PASSCODE_NOT_SET');
+    await meera.post('/api/v1/admin/lock').send({ passcode: '12' }).expect(400);
+    await meera.post('/api/v1/admin/lock').send({ passcode: '4321' }).expect(204);
+    await meera.post('/api/v1/admin/lock').send({ passcode: '9999' }).expect(409); // can't overwrite
+    assert.equal((await money(meera, MONEY_PASSCODE).expect(403)).body.error.code, 'PASSCODE_REQUIRED', 'the admin code does not open hers');
+    await money(meera, '4321').expect(200);
+    await money(admin, '4321').expect(403);
+    await money(admin, MONEY_PASSCODE).expect(200);
+
+    await meera.post('/api/v1/admin/secret').set('X-Money-Passcode', '4321').send({ name: 'Sweets', startDate: '2026-12-01' }).expect(201);
+    await admin.post(`${U}/${user.id}/reset-passcode`).expect(200);
+    assert.equal((await money(meera, '4321').expect(403)).body.error.code, 'PASSCODE_NOT_SET');
+
+    // new password signs her out
+    await admin.patch(`${U}/${user.id}`).send({ password: 'meera-password-2' }).expect(200);
+    await meera.get('/api/v1/auth/me').expect(401);
+    const again = await login('meera', 'meera-password-2');
+    await again.put('/api/v1/admin/weight/2026-12-02').send({ weight: 55 }).expect(201);
+
+    // deleting the account removes it and its data, and only its data
+    await admin.put('/api/v1/admin/weight/2026-12-02').send({ weight: 81 }).expect(201);
+    await admin.delete(`${U}/${user.id}`).expect(204);
+    await again.get('/api/v1/auth/me').expect(401);
+    const { WeightEntry, SecretHabit } = await import('../src/models/index.js');
+    assert.equal(await WeightEntry.collection.countDocuments({ owner: new mongoose.Types.ObjectId(user.id) }), 0);
+    assert.equal(await SecretHabit.collection.countDocuments({ owner: new mongoose.Types.ObjectId(user.id) }), 0);
+    assert.equal((await admin.get('/api/v1/admin/weight?from=2026-12-02&to=2026-12-02').expect(200)).body.entries[0].weight, 81);
+    await admin.delete(`${U}/${user.id}`).expect(404);
+    const me = (await admin.get('/api/v1/auth/me').expect(200)).body.user;
+    await admin.delete(`${U}/${me.id}`).expect(404); // the admin can't delete themselves here
+  });
+
+  test('records from before accounts existed go to the site owner on start-up', async () => {
+    const { WeightEntry } = await import('../src/models/index.js');
+    await WeightEntry.collection.insertOne({ date: '2020-01-01', weight: 70, note: '' });
+    await bootstrapDb();
+    const admin = await signedIn();
+    assert.equal((await admin.get('/api/v1/admin/weight?from=2020-01-01&to=2020-01-01').expect(200)).body.entries.length, 1);
+  });
+});
+
+describe('passcode in the database', () => {
+  test('stored hashed; changed with the current one; old one stops working', async () => {
+    const admin = await signedIn();
+    const raw = await User.findOne({ username: 'tester' }).select('+lockHash').lean();
+    assert.match(raw.lockHash, /^[a-f0-9]{64}$/);
+    assert.ok(!raw.lockHash.includes(MONEY_PASSCODE), 'the digits are not stored');
+    assert.equal((await admin.get('/api/v1/auth/me').expect(200)).body.user.hasPasscode, true);
+
+    await admin.put('/api/v1/admin/lock').send({ current: '0000', passcode: '5555' }).expect(400);
+    await admin.put('/api/v1/admin/lock').send({ current: MONEY_PASSCODE, passcode: '55' }).expect(400);
+    await admin.put('/api/v1/admin/lock').send({ current: MONEY_PASSCODE, passcode: '55555' }).expect(204);
+    await admin.get('/api/v1/admin/money').set('X-Money-Passcode', MONEY_PASSCODE).expect(403);
+    await admin.get('/api/v1/admin/money').set('X-Money-Passcode', '55555').expect(200);
+    await admin.post('/api/v1/admin/lock').send({ passcode: '1111' }).expect(409); // set-once route can't overwrite
+
+    await bootstrapDb(); // a restart keeps the changed one
+    await admin.get('/api/v1/admin/money').set('X-Money-Passcode', '55555').expect(200);
+    await admin.put('/api/v1/admin/lock').send({ current: '55555', passcode: MONEY_PASSCODE }).expect(204); // back, for other tests
+  });
+});
+

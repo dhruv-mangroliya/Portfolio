@@ -3,10 +3,15 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import Icon from '../shared/Icon.jsx';
 import { useNoIndex } from './hooks.js';
+import { useAppMode } from './appMode.js';
+import { lastTracker } from './lastTracker.js';
 import './admin.css';
 
-export default function Login() {
+/** area 'admin' = the site owner's dashboard (/admin); 'others' = friends' trackers (/others). */
+export default function Login({ area = 'admin' }) {
+  const base = `/${area}`;
   useNoIndex();
+  useAppMode();
   const navigate = useNavigate();
   const { state } = useLocation();
   const [form, setForm] = useState({ username: '', password: '' });
@@ -14,11 +19,17 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(state?.expired ? 'Your session expired — please sign in again.' : '');
 
-  const target = state?.from?.startsWith('/admin') && state.from !== '/admin/login' ? state.from : '/admin';
+  const target = state?.from?.startsWith(base) && state.from !== `${base}/login` ? state.from : base;
+  // Each kind of account has its own area: send it there even if it signed in on the other page.
+  const fromApp = state?.from === '/app';
+  const home = (user) =>
+    fromApp
+      ? `${user.role === 'member' ? '/others' : '/admin'}/${lastTracker(user.role)}`
+      : user.role === 'member' ? (area === 'others' ? target : '/others') : area === 'admin' ? target : '/admin';
 
   // Already signed in? Skip the form.
   useEffect(() => {
-    api.me().then(() => navigate(target, { replace: true })).catch(() => {});
+    api.me().then((u) => navigate(home(u), { replace: true })).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -27,8 +38,8 @@ export default function Login() {
     setBusy(true);
     setError('');
     try {
-      await api.login(form.username.trim(), form.password);
-      navigate(target, { replace: true });
+      const user = await api.login(form.username.trim(), form.password);
+      navigate(home(user), { replace: true });
     } catch (err) {
       setError(err.message);
       setBusy(false);
@@ -43,7 +54,7 @@ export default function Login() {
       <form className="login-card" onSubmit={submit}>
         <span className="login-logo"><Icon name="sparkles" size={26} /></span>
         <h1>Welcome back</h1>
-        <p className="login-sub">Sign in to manage your site.</p>
+        <p className="login-sub">{area === 'others' ? 'Sign in to your dashboard.' : 'Sign in to manage your site.'}</p>
 
         <label className="afield full">
           <span className="lbl">Username</span>

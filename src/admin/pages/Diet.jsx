@@ -7,6 +7,7 @@ import Icon from '../../shared/Icon.jsx';
 import { cx } from '../../shared/utils.js';
 import { ErrorBox, PageHeader, Spinner, useToast } from '../ui.jsx';
 import { fromKey, toKey } from './Weight.jsx';
+import { useAdmin } from '../AdminApp.jsx';
 
 const todayKey = () => toKey(new Date());
 const shift = (k, n) => {
@@ -22,6 +23,7 @@ const n0 = (n) => Math.round(n).toLocaleString();
 export const DAILY_TARGET = { protein: 100, calories: 2000 };
 
 export default function Diet() {
+  const { base } = useAdmin();
   const toast = useToast();
   const [plan, setPlan] = useState(null);
   const [date, setDate] = useState(todayKey);
@@ -139,7 +141,7 @@ export default function Diet() {
         subtitle="Tick what you eat — protein and calories add up for the day."
         icon="apple"
         accent="lime"
-        actions={<Link to="/admin/diet/plan" className="abtn"><Icon name="edit" size={16} /> Customise plan</Link>}
+        actions={<Link to={`${base}/diet/plan`} className="abtn"><Icon name="edit" size={16} /> Customise plan</Link>}
       />
 
       <div className="diet-datebar card">
@@ -208,7 +210,7 @@ export default function Diet() {
                         })}
                       </ul>
                     ) : (
-                      <p className="diet-none">No items — add some in <Link to="/admin/diet/plan">Customise plan</Link>.</p>
+                      <p className="diet-none">No items — add some in <Link to={`${base}/diet/plan`}>Customise plan</Link>.</p>
                     )}
                   </section>
                 );

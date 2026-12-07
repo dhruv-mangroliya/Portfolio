@@ -6,6 +6,7 @@
 //    the week they were first planned for).
 import { Schema, model, str, toJSON } from './_shared.js';
 import { ACCENTS } from '../utils/validators.js';
+import { ownedPlugin } from './owned.js';
 
 const week = { type: String, match: /^\d{4}-\d{2}-\d{2}$/ };
 
@@ -51,6 +52,7 @@ const goalSchema = new Schema(
   { timestamps: true, toJSON }
 );
 goalSchema.index({ year: 1, categoryId: 1 }, { unique: true });
+for (const s of [categorySchema, taskSchema, goalSchema]) s.plugin(ownedPlugin);
 
 export const TodoCategory = model('TodoCategory', categorySchema);
 export const TodoGoal = model('TodoGoal', goalSchema);

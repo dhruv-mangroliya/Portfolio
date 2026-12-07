@@ -1,7 +1,10 @@
 // API v1 route table.
 import { Router } from 'express';
 import { dbState, isDbReady } from '../db/connection.js';
-import { requireAuth } from '../middleware/authenticate.js';
+import { requireAdmin, requireAuth } from '../middleware/authenticate.js';
+import { withOwner } from '../models/owned.js';
+import { lockRoutes } from '../modules/auth/lock.routes.js';
+import { userRoutes } from '../modules/users/users.routes.js';
 import { requireDb } from '../middleware/requireDb.js';
 import { authRoutes } from '../modules/auth/auth.routes.js';
 import { collectionRoutes } from '../modules/collections/collections.routes.js';
@@ -40,22 +43,29 @@ export function apiV1() {
   api.use('/auth', authRoutes);
   api.use('/media', mediaRoutes);
 
-  // Admin (signed in)
+  // Signed in. Trackers are for everyone with an account (each sees only their own records);
+  // website editing, inbox, accounts, SDE-2 and Interviews are for the site owner only.
   const admin = Router();
-  admin.use(requireAuth);
-  admin.use('/dashboard', dashboardRoutes);
-  admin.use('/profile', profileRoutes);
-  admin.use('/theme', themeRoutes);
-  admin.use('/media', mediaAdminRoutes);
-  admin.use('/messages', messageRoutes);
+  admin.use(requireAuth, withOwner);
   admin.use('/weight', weightRoutes);
   admin.use('/diet', dietRoutes);
   admin.use('/todo', todoRoutes);
   admin.use('/money', moneyRoutes);
-  admin.use('/sde', sdeRoutes);
-  admin.use('/interviews', interviewRoutes);
   admin.use('/secret', secretRoutes);
-  admin.use('/collections/:collection', collectionRoutes);
+  admin.use('/lock', lockRoutes);
+  admin.use('/theme', (req, res, next) => (req.method === 'GET' ? next() : requireAdmin(req, res, next)), themeRoutes); // everyone sees the site's colours
+
+  const owner = Router();
+  owner.use(requireAdmin);
+  owner.use('/dashboard', dashboardRoutes);
+  owner.use('/profile', profileRoutes);
+  owner.use('/media', mediaAdminRoutes);
+  owner.use('/messages', messageRoutes);
+  owner.use('/users', userRoutes);
+  owner.use('/sde', sdeRoutes);
+  owner.use('/interviews', interviewRoutes);
+  owner.use('/collections/:collection', collectionRoutes);
+  admin.use(owner);
   api.use('/admin', admin);
 
   return api;

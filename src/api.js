@@ -129,6 +129,14 @@ export const api = {
 
   uploadImage: (image) => request('POST', '/admin/media', { image }).then((d) => d.media),
   theme: () => request('GET', '/admin/theme'),
+  // Friends' accounts (site owner) and the Money / Secret passcode
+  users: () => request('GET', '/admin/users'),
+  addUser: (data) => request('POST', '/admin/users', data),
+  updateUser: (id, data) => request('PATCH', `/admin/users/${id}`, data),
+  resetUserPasscode: (id) => request('POST', `/admin/users/${id}/reset-passcode`),
+  deleteUser: (id) => request('DELETE', `/admin/users/${id}`),
+  setLock: (passcode) => request('POST', '/admin/lock', { passcode }),
+  changeLock: (current, passcode) => request('PUT', '/admin/lock', { current, passcode }),
   saveTheme: (theme) => request('PUT', '/admin/theme', theme).then((d) => d.theme),
 
   list: (c) => request('GET', col(c)).then((d) => d.items),

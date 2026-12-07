@@ -29,7 +29,7 @@ export function createApp() {
   // Dashboard and API answers must never show up in search. They stay crawlable (not blocked in robots.txt)
   // so search engines can actually see this header and drop them; uploaded images remain indexable.
   app.use((req, res, next) => {
-    if (/^\/(admin|api)(\/|$)/.test(req.path) && !req.path.startsWith('/api/v1/media/')) res.set('X-Robots-Tag', 'noindex, nofollow');
+    if (/^\/(admin|others|app|api)(\/|$)/.test(req.path) && !req.path.startsWith('/api/v1/media/')) res.set('X-Robots-Tag', 'noindex, nofollow');
     next();
   });
 
@@ -134,18 +134,25 @@ export function createApp() {
       express.static(config.distDir, {
         index: false,
         setHeaders: (res, file) =>
-          res.set('Cache-Control', file.includes(`${path.sep}assets${path.sep}`) ? 'public, max-age=31536000, immutable' : 'public, max-age=86400'),
+          res.set(
+            'Cache-Control',
+            file.includes(`${path.sep}assets${path.sep}`)
+              ? 'public, max-age=31536000, immutable'
+              : /(sw\.js|\.webmanifest)$/.test(file) // the app's worker and manifest: always check for a newer one
+                ? 'no-cache'
+                : 'public, max-age=86400'
+          ),
       })
     );
     const template = fs.readFileSync(path.join(config.distDir, 'index.html'), 'utf8');
     // Paths the React app actually has; anything else is a real 404 (the app still shows its "not found" page).
-    const isAppPath = (p) => p === '/' || p === '/index.html' || p === '/admin' || p.startsWith('/admin/');
+    const isAppPath = (p) => p === '/' || p === '/index.html' || /^\/(admin|others|app)(\/|$)/.test(p);
     app.get('/{*path}', async (req, res) => {
       const known = isAppPath(req.path);
       const discovery = '</llms.txt>; rel="alternate"; type="text/markdown", </sitemap.xml>; rel="sitemap"; type="application/xml"';
       res.set({ Link: discovery, Vary: 'Accept' });
       // AI agents asking for Markdown get the same content without the HTML.
-      if (known && !req.path.startsWith('/admin') && req.accepts(['text/html', 'text/markdown']) === 'text/markdown') {
+      if (known && !/^\/(admin|others|app)(\/|$)/.test(req.path) && req.accepts(['text/html', 'text/markdown']) === 'text/markdown') {
         const md = renderLlmsTxt(await loadContent().catch(() => null), siteUrlFor(req));
         return res.set('Cache-Control', 'no-cache').type('text/markdown; charset=utf-8').send(md);
       }

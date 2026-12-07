@@ -19,25 +19,43 @@ import Money from './pages/Money.jsx';
 import Sde from './pages/Sde.jsx';
 import Secret from './pages/Secret.jsx';
 import Interviews from './pages/Interviews.jsx';
+import Accounts from './pages/Accounts.jsx';
 import { COLLECTIONS } from './schema.js';
 import { ConfirmProvider, ErrorBox, ToastProvider } from './ui.jsx';
 import { useNoIndex } from './hooks.js';
+import { useAppMode } from './appMode.js';
+import { rememberTracker } from './lastTracker.js';
 import './admin.css';
 
 const AdminCtx = createContext(null);
+/** { user, base ('/admin' or '/others'), isOwner, unread, refreshUnread } */
 export const useAdmin = () => useContext(AdminCtx);
 
-export default function AdminApp() {
+// The tracker pages. Friends' accounts (/others) get all except the ownerOnly ones.
+const TRACKERS = [
+  { path: 'weight', icon: 'scale', accent: 'pink', label: 'Weight', element: <Weight /> },
+  { path: 'diet', icon: 'apple', accent: 'lime', label: 'Diet & meals', element: <Diet /> },
+  { path: 'todo', icon: 'check', accent: 'cyan', label: 'To-do', element: <Todo /> },
+  { path: 'sde', icon: 'graduation', accent: 'blue', label: 'SDE-2', element: <Sde />, ownerOnly: true },
+  { path: 'interviews', icon: 'briefcase', accent: 'pink', label: 'Interviews', element: <Interviews />, ownerOnly: true },
+  { path: 'money', icon: 'wallet', accent: 'lime', label: 'Money', element: <Money /> },
+  { path: 'secret', icon: 'lock', accent: 'violet', label: 'The Secret', element: <Secret /> },
+];
+
+/** area: 'admin' (site owner: trackers + website controls) or 'others' (friends: trackers only). */
+export default function AdminApp({ area = 'admin' }) {
   return (
     <ToastProvider>
       <ConfirmProvider>
-        <Shell />
+        <Shell area={area} />
       </ConfirmProvider>
     </ToastProvider>
   );
 }
 
-function Shell() {
+function Shell({ area }) {
+  useAppMode();
+  const base = `/${area}`;
   useNoIndex();
   const navigate = useNavigate();
   const location = useLocation();
@@ -47,7 +65,7 @@ function Shell() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const toLogin = useCallback(
-    (expired) => navigate('/admin/login', { replace: true, state: { from: location.pathname, expired } }),
+    (expired) => navigate(`${base}/login`, { replace: true, state: { from: location.pathname, expired } }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
   );
@@ -69,20 +87,30 @@ function Shell() {
   const refreshUnread = useCallback(() => {
     api.messages({ status: 'unread' }).then((r) => setUnread(r.unread)).catch(() => {});
   }, []);
+  const isOwner = user?.role !== 'member';
   useEffect(() => {
-    if (user) refreshUnread();
-  }, [user, refreshUnread]);
+    if (user && isOwner) refreshUnread();
+  }, [user, isOwner, refreshUnread]);
+
+  // Each kind of account has its own area.
+  const wrongArea = user && (isOwner ? area !== 'admin' : area !== 'others');
+  useEffect(() => {
+    if (wrongArea) navigate(isOwner ? '/admin' : '/others', { replace: true });
+  }, [wrongArea, isOwner, navigate]);
 
   // The dashboard uses the site's theme too.
   useEffect(() => {
     if (user) api.theme().then((r) => applyTheme(r.theme)).catch(() => {});
   }, [user]);
 
-  useEffect(() => setMenuOpen(false), [location.pathname]);
+  useEffect(() => {
+    setMenuOpen(false);
+    rememberTracker(location.pathname);
+  }, [location.pathname]);
 
   async function logout() {
     await api.logout().catch(() => {});
-    navigate('/admin/login', { replace: true });
+    navigate(`${base}/login`, { replace: true });
   }
 
   if (error) {
@@ -92,48 +120,45 @@ function Shell() {
       </div>
     );
   }
-  if (!user) return <div className="page-loader" aria-label="Loading" />;
+  if (!user || wrongArea) return <div className="page-loader" aria-label="Loading" />;
 
   return (
-    <AdminCtx.Provider value={{ user, unread, refreshUnread }}>
+    <AdminCtx.Provider value={{ user, base, isOwner, unread, refreshUnread }}>
       <div className={cx('admin', menuOpen && 'menu-open')}>
         <aside className="sidebar">
           <div className="side-brand">
             <span className="side-logo">{initials(user.username) || 'A'}</span>
             <div>
-              <strong>Control room</strong>
-              <span>Signed in as {user.username}</span>
+              <strong>{isOwner ? 'Control room' : 'My trackers'}</strong>
+              <span>Signed in as {user.name || user.username}</span>
             </div>
           </div>
 
           <nav className="side-nav" aria-label="Dashboard">
-            <SideLink to="/admin/messages" icon="inbox" accent="orange" badge={unread || null}>Inbox</SideLink>
+            {isOwner && <SideLink to="/admin/messages" icon="inbox" accent="orange" badge={unread || null}>Inbox</SideLink>}
 
             <p className="side-label">Life tracker</p>
-            <SideLink to="/admin/weight" icon="scale" accent="pink">Weight</SideLink>
-            <SideLink to="/admin/diet" icon="apple" accent="lime">Diet & meals</SideLink>
-            <SideLink to="/admin/todo" icon="check" accent="cyan">To-do</SideLink>
-            <SideLink to="/admin/sde" icon="graduation" accent="blue">SDE-2</SideLink>
-            <SideLink to="/admin/interviews" icon="briefcase" accent="pink">Interviews</SideLink>
-            <SideLink to="/admin/money" icon="wallet" accent="lime">Money</SideLink>
-            <SideLink to="/admin/secret" icon="lock" accent="violet">The Secret</SideLink>
+            {TRACKERS.filter((t) => isOwner || !t.ownerOnly).map((t) => <SideLink key={t.path} to={`${base}/${t.path}`} icon={t.icon} accent={t.accent}>{t.label}</SideLink>)}
 
-            {/* Website editing tabs, folded into one group (rarely needed day to day). */}
-            <PortfolioGroup pathname={location.pathname}>
+            {/* Website editing tabs, folded into one group (rarely needed day to day). Site owner only. */}
+            {isOwner && <PortfolioGroup pathname={location.pathname}>
               <SideLink to="/admin" end icon="home" accent="violet">Overview</SideLink>
               <SideLink to="/admin/profile" icon="user" accent="pink">Profile</SideLink>
               {Object.entries(COLLECTIONS).map(([key, c]) => (
                 <SideLink key={key} to={`/admin/c/${key}`} icon={c.icon} accent={c.accent}>{c.label}</SideLink>
               ))}
               <SideLink to="/admin/appearance" icon="palette" accent="cyan">Appearance</SideLink>
-            </PortfolioGroup>
+            </PortfolioGroup>}
           </nav>
 
           <div className="side-foot">
-            <a href="/" target="_blank" rel="noopener noreferrer" className="side-link">
-              <span className="side-icon a-cyan"><Icon name="external" size={16} /></span> View website
-            </a>
-            <SideLink to="/admin/settings" icon="settings" accent="blue">Settings</SideLink>
+            {isOwner && (
+              <a href="/" target="_blank" rel="noopener noreferrer" className="side-link">
+                <span className="side-icon a-cyan"><Icon name="external" size={16} /></span> View website
+              </a>
+            )}
+            {isOwner && <SideLink to="/admin/accounts" icon="user" accent="pink">Accounts</SideLink>}
+            <SideLink to={`${base}/settings`} icon="settings" accent="blue">Settings</SideLink>
             <button className="side-link" onClick={logout}>
               <span className="side-icon a-orange"><Icon name="logout" size={16} /></span> Sign out
             </button>
@@ -145,29 +170,34 @@ function Shell() {
             <button className="icon-btn" onClick={() => setMenuOpen(true)} aria-label="Open menu">
               <Icon name="menu" size={22} />
             </button>
-            <strong>Control room</strong>
+            <strong>{isOwner ? 'Control room' : 'My trackers'}</strong>
           </header>
           <div className="scrim" onClick={() => setMenuOpen(false)} aria-hidden="true" />
           <main className="admin-content">
-            <Routes>
-              <Route index element={<Overview />} />
-              <Route path="profile" element={<ProfileEditor />} />
-              <Route path="c/:collection" element={<CollectionList />} />
-              <Route path="c/:collection/new" element={<ItemEditor />} />
-              <Route path="c/:collection/:id" element={<ItemEditor />} />
-              <Route path="messages" element={<Messages />} />
-              <Route path="appearance" element={<Appearance />} />
-              <Route path="settings" element={<Settings />} />
-              <Route path="weight" element={<Weight />} />
-              <Route path="diet" element={<Diet />} />
-              <Route path="diet/plan" element={<DietPlan />} />
-              <Route path="todo" element={<Todo />} />
-              <Route path="money" element={<Money />} />
-              <Route path="sde" element={<Sde />} />
-              <Route path="interviews" element={<Interviews />} />
-              <Route path="secret" element={<Secret />} />
-              <Route path="*" element={<Navigate to="/admin" replace />} />
-            </Routes>
+            {isOwner ? (
+              <Routes>
+                <Route index element={<Overview />} />
+                <Route path="profile" element={<ProfileEditor />} />
+                <Route path="c/:collection" element={<CollectionList />} />
+                <Route path="c/:collection/new" element={<ItemEditor />} />
+                <Route path="c/:collection/:id" element={<ItemEditor />} />
+                <Route path="messages" element={<Messages />} />
+                <Route path="appearance" element={<Appearance />} />
+                <Route path="accounts" element={<Accounts />} />
+                <Route path="settings" element={<Settings />} />
+                {TRACKERS.map((t) => <Route key={t.path} path={t.path} element={t.element} />)}
+                <Route path="diet/plan" element={<DietPlan />} />
+                <Route path="*" element={<Navigate to="/admin" replace />} />
+              </Routes>
+            ) : (
+              <Routes>
+                <Route index element={<Navigate to="todo" replace />} />
+                <Route path="settings" element={<Settings />} />
+                {TRACKERS.filter((t) => !t.ownerOnly).map((t) => <Route key={t.path} path={t.path} element={t.element} />)}
+                <Route path="diet/plan" element={<DietPlan />} />
+                <Route path="*" element={<Navigate to="/others" replace />} />
+              </Routes>
+            )}
           </main>
         </div>
       </div>

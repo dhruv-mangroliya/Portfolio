@@ -3,12 +3,12 @@
 //   POST   /admin/money/incomes                 PATCH/DELETE /admin/money/incomes/:id
 //   POST   /admin/money/accounts                PATCH/DELETE /admin/money/accounts/:id
 //   POST   /admin/money/transfers               { accountId, amount (− = withdraw), date, note };  DELETE /admin/money/transfers/:id
-import crypto from 'node:crypto';
 import { Router } from 'express';
 import { z } from 'zod';
 import { validate } from '../../middleware/validate.js';
-import { IncomeEntry, MoneyAccount, MoneyTransfer } from '../../models/index.js';
+import { IncomeEntry, MoneyAccount, MoneyTransfer, User } from '../../models/index.js';
 import { AppError, NotFound, ValidationFailed } from '../../utils/errors.js';
+import { passcodeMatches } from '../../utils/passcode.js';
 import { zObjectId, zRequired, zText } from '../../utils/validators.js';
 
 const zMonth = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Pick a month.');
@@ -46,13 +46,16 @@ function crud(router, path, Model, body) {
 
 export const moneyRoutes = Router();
 
-// Extra lock on top of being signed in: every money request must carry the passcode.
+// The site owner's passcode before it lived in the database. Used once, at start-up, to move it
+// there (see bootstrap.js); after that everyone's passcode is stored hashed and can be changed in Settings.
 export const MONEY_PASSCODE = '1808';
-/** Middleware: the request must carry the passcode (also used by The Secret tracker). */
-export function requirePasscode(req, _res, next) {
-  const given = String(req.get('x-money-passcode') ?? '');
-  const ok = given.length === MONEY_PASSCODE.length && crypto.timingSafeEqual(Buffer.from(given), Buffer.from(MONEY_PASSCODE));
-  next(ok ? undefined : new AppError(403, 'PASSCODE_REQUIRED', 'Wrong passcode.'));
+
+/** Middleware: the request must carry the signed-in person's own passcode (also used by The Secret). */
+export async function requirePasscode(req, _res, next) {
+  const { lockHash } = (await User.findById(req.user._id).select('+lockHash').lean()) ?? {};
+  if (!lockHash) throw new AppError(403, 'PASSCODE_NOT_SET', 'Choose a passcode for this tab first.');
+  if (!passcodeMatches(req.get('x-money-passcode'), lockHash)) throw new AppError(403, 'PASSCODE_REQUIRED', 'Wrong passcode.');
+  next();
 }
 moneyRoutes.use(requirePasscode);
 

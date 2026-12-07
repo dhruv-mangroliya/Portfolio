@@ -1,6 +1,7 @@
 // Interview tracker (private, dashboard only). One document per company + role, holding its
 // scheduled rounds and the mails that belong to it.
 import { Schema, model, str, toJSON } from './_shared.js';
+import { ownedPlugin } from './owned.js';
 
 export const INTERVIEW_STATUSES = ['active', 'offer', 'rejected', 'withdrawn'];
 export const ROUND_RESULTS = ['upcoming', 'waiting', 'passed', 'failed', 'cancelled'];
@@ -42,4 +43,5 @@ const schema = new Schema(
   { timestamps: true, toJSON }
 );
 
+schema.plugin(ownedPlugin);
 export const Interview = model('Interview', schema);

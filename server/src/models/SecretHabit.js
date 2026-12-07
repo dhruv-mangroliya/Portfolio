@@ -1,6 +1,7 @@
 // "The Secret": a habit allowed once a day from a start date to 31 Dec of that year (1 ticket per day).
 // Each use spends a ticket; using it more than once a day has to be saved back on later days.
 import { Schema, model, str, toJSON } from './_shared.js';
+import { ownedPlugin } from './owned.js';
 
 const schema = new Schema(
   {
@@ -13,4 +14,5 @@ const schema = new Schema(
   { timestamps: true, toJSON: { ...toJSON, flattenMaps: true } }
 );
 
+schema.plugin(ownedPlugin);
 export const SecretHabit = model('SecretHabit', schema);

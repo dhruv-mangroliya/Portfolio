@@ -7,6 +7,7 @@ import { api } from '../../api.js';
 import Icon from '../../shared/Icon.jsx';
 import { cx } from '../../shared/utils.js';
 import { useUnsavedGuard } from '../hooks.js';
+import { useAdmin } from '../AdminApp.jsx';
 import { ErrorBox, PageHeader, Spinner, useConfirm, useToast } from '../ui.jsx';
 
 const newId = () => (crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`).slice(0, 36);
@@ -20,6 +21,7 @@ const move = (list, i, d) => {
 const num = (v) => (v === '' ? '' : Number(v));
 
 export default function DietPlan() {
+  const { base } = useAdmin();
   const toast = useToast();
   const confirm = useConfirm();
   const [saved, setSaved] = useState(null);
@@ -87,7 +89,7 @@ export default function DietPlan() {
         subtitle="Your sessions, foods, supplements and prep — the checklist you tick each day. ★ marks a priority food."
         icon="apple"
         accent="lime"
-        back={<Link to="/admin/diet" className="icon-btn" aria-label="Back to today"><Icon name="arrow-left" size={20} /></Link>}
+        back={<Link to={`${base}/diet`} className="icon-btn" aria-label="Back to today"><Icon name="arrow-left" size={20} /></Link>}
       />
       {error && <ErrorBox error={error} onRetry={load} />}
       {!plan && !error && <Spinner />}

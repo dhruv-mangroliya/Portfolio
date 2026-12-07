@@ -13,6 +13,7 @@ export class AppError extends Error {
 export const BadRequest = (message = 'Bad request.') => new AppError(400, 'BAD_REQUEST', message);
 export const ValidationFailed = (message, fields) => new AppError(400, 'VALIDATION_ERROR', message, { fields });
 export const Unauthorized = (message = 'Please sign in to continue.') => new AppError(401, 'UNAUTHORIZED', message);
+export const Forbidden = (message = 'You don’t have access to this.') => new AppError(403, 'FORBIDDEN', message);
 export const NotFound = (message = 'Not found.') => new AppError(404, 'NOT_FOUND', message);
 export const ServiceUnavailable = (message = 'The database is temporarily unavailable. Please try again shortly.') =>
   new AppError(503, 'SERVICE_UNAVAILABLE', message);

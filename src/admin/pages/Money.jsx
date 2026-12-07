@@ -30,53 +30,103 @@ export default function Money() {
   return <MoneyPage initial={data} onLock={() => { setMoneyPasscode(''); setData(null); }} />;
 }
 
-/** Passcode screen shared by Money and The Secret. `load` is called with the passcode set; its result unlocks. */
+/**
+ * Passcode screen shared by Money and The Secret. `load` is called with the passcode set; its result unlocks.
+ * Someone who has no passcode yet (a friend's new account) is asked to choose one first.
+ */
 export function PasscodeLock({ title, subtitle, icon, accent, load, onUnlock }) {
+  const [mode, setMode] = useState('checking'); // checking | enter | create
   const [code, setCode] = useState('');
+  const [repeat, setRepeat] = useState('');
   const [state, setState] = useState({ busy: false, error: '', shake: 0 });
   const inputRef = useRef(null);
+
+  // Ask the server which screen this person needs (no passcode sent: it can only refuse).
+  useEffect(() => {
+    let live = true;
+    setMoneyPasscode('');
+    load()
+      .then((data) => live && onUnlock(data))
+      .catch((err) => live && setMode(err.code === 'PASSCODE_NOT_SET' ? 'create' : 'enter'));
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const fail = (error) => {
+    setMoneyPasscode('');
+    setState((s) => ({ busy: false, error, shake: s.shake + 1 }));
+    inputRef.current?.focus();
+  };
 
   async function submit(e) {
     e.preventDefault();
     if (!code) return;
+    if (mode === 'create') {
+      if (!/^\d{4,12}$/.test(code)) return fail('Use 4 to 12 digits.');
+      if (code !== repeat) return fail('The two passcodes don’t match.');
+    }
     setState((s) => ({ ...s, busy: true, error: '' }));
-    setMoneyPasscode(code);
     try {
+      if (mode === 'create') await api.setLock(code);
+      setMoneyPasscode(code);
       onUnlock(await load());
     } catch (err) {
-      setMoneyPasscode('');
-      setCode('');
-      setState((s) => ({ busy: false, error: err.status === 403 ? 'Wrong passcode. Try again.' : err.message, shake: s.shake + 1 }));
-      inputRef.current?.focus();
+      if (mode === 'enter') setCode('');
+      fail(err.status === 403 ? 'Wrong passcode. Try again.' : err.message);
     }
   }
 
+  const digits = (set) => (e) => set(e.target.value.replace(/\D/g, ''));
   return (
     <div className="page money-page">
       <PageHeader title={title} subtitle={subtitle} icon={icon} accent={accent} />
-      <form className="card money-lock" onSubmit={submit} noValidate>
-        <span className="money-lock-icon" aria-hidden="true"><Icon name="lock" size={26} /></span>
-        <h2>Enter passcode</h2>
-        <p>This section is locked. Enter the number to view it.</p>
-        <input
-          key={state.shake}
-          ref={inputRef}
-          className={cx('ainput money-lock-input', state.error && 'bad')}
-          type="password"
-          inputMode="numeric"
-          autoComplete="off"
-          autoFocus
-          maxLength={12}
-          placeholder="Passcode"
-          value={code}
-          onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-          aria-label="Passcode"
-          aria-invalid={!!state.error}
-          aria-describedby="money-lock-err"
-        />
-        <p id="money-lock-err" className="err" role="alert">{state.error}</p>
-        <button className="abtn abtn-primary" disabled={!code || state.busy}>{state.busy ? 'Checking…' : <><Icon name="unlock" size={16} /> Unlock</>}</button>
-      </form>
+      {mode === 'checking' ? (
+        <Spinner />
+      ) : (
+        <form className="card money-lock" onSubmit={submit} noValidate>
+          <span className="money-lock-icon" aria-hidden="true"><Icon name="lock" size={26} /></span>
+          <h2>{mode === 'create' ? 'Choose a passcode' : 'Enter passcode'}</h2>
+          <p>
+            {mode === 'create'
+              ? 'Money and The Secret are locked with a number only you know. Pick 4 to 12 digits — you’ll enter it each time you open them.'
+              : 'This section is locked. Enter the number to view it.'}
+          </p>
+          <input
+            key={state.shake}
+            ref={inputRef}
+            className={cx('ainput money-lock-input', state.error && 'bad')}
+            type="password"
+            inputMode="numeric"
+            autoComplete={mode === 'create' ? 'new-password' : 'off'}
+            autoFocus
+            maxLength={12}
+            placeholder={mode === 'create' ? 'New passcode' : 'Passcode'}
+            value={code}
+            onChange={digits(setCode)}
+            aria-label={mode === 'create' ? 'New passcode' : 'Passcode'}
+            aria-invalid={!!state.error}
+            aria-describedby="money-lock-err"
+          />
+          {mode === 'create' && (
+            <input
+              className="ainput money-lock-input"
+              type="password"
+              inputMode="numeric"
+              autoComplete="new-password"
+              maxLength={12}
+              placeholder="Repeat it"
+              value={repeat}
+              onChange={digits(setRepeat)}
+              aria-label="Repeat the passcode"
+            />
+          )}
+          <p id="money-lock-err" className="err" role="alert">{state.error}</p>
+          <button className="abtn abtn-primary" disabled={!code || (mode === 'create' && !repeat) || state.busy}>
+            {state.busy ? 'Checking…' : mode === 'create' ? <><Icon name="lock" size={16} /> Set passcode</> : <><Icon name="unlock" size={16} /> Unlock</>}
+          </button>
+          {mode === 'create' && <p className="money-lock-note">Forgot it later? The site owner can reset it for you.</p>}
+        </form>
+      )}
     </div>
   );
 }
