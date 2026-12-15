@@ -20,7 +20,7 @@ const sum = (list, key) => list.reduce((a, x) => a + (Number(x[key]) || 0), 0);
 const n0 = (n) => Math.round(n).toLocaleString();
 
 /** Daily goal, always the same whatever the plan adds up to. */
-export const DAILY_TARGET = { protein: 100, calories: 2000 };
+export const DAILY_TARGET = { protein: 85, calories: 1700 };
 
 export default function Diet() {
   const { base } = useAdmin();
