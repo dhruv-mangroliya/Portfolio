@@ -35,15 +35,15 @@ export const useAdmin = () => useContext(AdminCtx);
 
 // The tracker pages. Friends' accounts (/others) get all except the ownerOnly ones.
 const TRACKERS = [
-  { path: 'today', icon: 'clock', accent: 'orange', label: 'Today', element: <Today /> },
-  { path: 'weight', icon: 'scale', accent: 'pink', label: 'Weight', element: <Weight /> },
-  { path: 'diet', icon: 'apple', accent: 'lime', label: 'Diet & meals', element: <Diet /> },
-  { path: 'todo', icon: 'check', accent: 'cyan', label: 'To-do', element: <Todo /> },
-  { path: 'sde', icon: 'graduation', accent: 'blue', label: 'SDE-2', element: <Sde />, ownerOnly: true },
-  { path: 'interviews', icon: 'briefcase', accent: 'pink', label: 'Interviews', element: <Interviews />, ownerOnly: true, inFoot: true },
-  { path: 'money', icon: 'wallet', accent: 'lime', label: 'Money', element: <Money /> },
-  { path: 'targets', icon: 'target', accent: 'orange', label: '2027', element: <Targets /> },
-  { path: 'secret', icon: 'lock', accent: 'violet', label: 'The Secret', element: <Secret /> },
+  { path: 'today', icon: 'clock', accent: 'orange', label: 'Today', element: <Today />, group: 1 },
+  { path: 'todo', icon: 'check', accent: 'cyan', label: 'To-do', element: <Todo />, group: 1 },
+  { path: 'weight', icon: 'scale', accent: 'pink', label: 'Weight', element: <Weight />, group: 2 },
+  { path: 'diet', icon: 'apple', accent: 'lime', label: 'Diet & meals', element: <Diet />, group: 2 },
+  { path: 'targets', icon: 'target', accent: 'orange', label: '2027', element: <Targets />, group: 3 },
+  { path: 'money', icon: 'wallet', accent: 'lime', label: 'Money', element: <Money />, group: 3 },
+  { path: 'sde', icon: 'graduation', accent: 'blue', label: 'SDE-2', element: <Sde />, ownerOnly: true, group: 3 },
+  { path: 'secret', icon: 'lock', accent: 'violet', label: 'The Secret', element: <Secret />, group: 4 },
+  { path: 'interviews', icon: 'briefcase', accent: 'pink', label: 'Interviews', element: <Interviews />, ownerOnly: true, inFoot: true, group: 5 },
 ];
 
 /** area: 'admin' (site owner: trackers + website controls) or 'others' (friends: trackers only). */
@@ -140,7 +140,11 @@ function Shell({ area }) {
 
           <nav className="side-nav" aria-label="Dashboard">
             <p className="side-label">Life tracker</p>
-            {TRACKERS.filter((t) => (isOwner || !t.ownerOnly) && !t.inFoot).map((t) => <SideLink key={t.path} to={`${base}/${t.path}`} icon={t.icon} accent={t.accent}>{t.label}</SideLink>)}
+            {TRACKERS.filter((t) => (isOwner || !t.ownerOnly) && !t.inFoot).map((t, i, list) => (
+              <div key={t.path} className={cx('side-item', i > 0 && list[i - 1].group !== t.group && 'side-gap')}>
+                <SideLink to={`${base}/${t.path}`} icon={t.icon} accent={t.accent}>{t.label}</SideLink>
+              </div>
+            ))}
           </nav>
 
           <div className="side-foot">

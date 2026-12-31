@@ -1,6 +1,6 @@
 // Remembers the last tracker page opened (per device), so the phone app reopens where you left off.
 const KEY = 'last-tracker';
-const MEMBER_PAGES = ['weight', 'diet', 'todo', 'money', 'secret'];
+const MEMBER_PAGES = ['today', 'todo', 'weight', 'diet', 'targets', 'money', 'secret'];
 const OWNER_PAGES = [...MEMBER_PAGES, 'sde', 'interviews'];
 
 export function rememberTracker(pathname) {
