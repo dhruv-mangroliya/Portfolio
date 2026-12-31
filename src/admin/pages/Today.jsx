@@ -97,7 +97,7 @@ export default function Today() {
 
   return (
     <div className="page today-page">
-      <PageHeader title="Today" subtitle="Plan your day hour by hour — it runs from 6 AM to 4 AM, like your to-do board." icon="clock" accent="orange" />
+      <PageHeader title="Today" subtitle="Plan your day hour by hour, 6 AM to 4 AM. Tap an hour to add a task." icon="clock" accent="orange" />
 
       <div className="card today-bar">
         <div className="today-nav">
@@ -141,7 +141,8 @@ export default function Today() {
                     const isNow = isToday && current.hour === h;
                     const past = isToday && current.hour !== null && h < current.hour;
                     return (
-                      <li key={h} ref={isNow ? nowRow : undefined} className={cx('today-hour', isNow && 'now', past && 'past')}>
+                      <li key={h} ref={isNow ? nowRow : undefined} className={cx('today-hour', isNow && 'now', past && 'past', adding === h && 'adding')}
+                        onClick={(e) => { if (adding !== h && !e.target.closest('button, input, select, form, a')) { setAdding(h); setEditing(null); } }}>
                         <div className="today-time">
                           <span>{clock(h)}</span>
                           {isNow && <em>Now</em>}

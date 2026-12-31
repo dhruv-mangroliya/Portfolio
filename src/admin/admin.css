@@ -1785,11 +1785,8 @@ input.ainput::-webkit-datetime-edit { padding: 0; }
 .today-tools { display: flex; gap: 0; }
 .today-tools .icon-btn { width: 30px; height: 30px; }
 .today-add { justify-self: start; display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border: 1.5px dashed transparent; border-radius: 10px; background: none; color: var(--ink-3); font: inherit; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
-.today-hour:hover .today-add, .today-add:focus-visible { border-color: var(--line-2); color: var(--ink-2); }
-.today-hour:not(:hover) .today-slot:has(.today-task) .today-add:not(:focus-visible) { opacity: 0.55; }
 .today-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .today-form .ainput { flex: 1 1 200px; height: 38px; }
-@media (hover: none) { .today-add { border-color: var(--line); } }
 @media (max-width: 720px) {
   .today-bar { padding: 12px; gap: 12px; }
   .today-nav { width: 100%; justify-content: space-between; }
@@ -1829,4 +1826,16 @@ input.ainput::-webkit-datetime-edit { padding: 0; }
   .today-edit > .ainput, .today-select select, .today-seg { height: 44px; }
   .today-edit-field { flex-basis: 100%; }
   .today-edit-foot .abtn { flex: 1; height: 40px; }
+}
+
+/* Today: "+ Add" only appears on hover/focus; on touch screens tap the hour row instead */
+.today-hour { cursor: pointer; }
+.today-hour.adding { cursor: default; }
+.today-add { opacity: 0; transition: opacity 0.12s; }
+.today-hour:hover .today-add, .today-add:focus-visible { opacity: 1; border-color: var(--line-2); color: var(--ink-2); }
+.today-hour:hover:not(.now):not(.adding) { background: color-mix(in srgb, var(--part) 4%, var(--surface)); }
+.today-slot:not(:has(.today-task)) .today-add { height: 32px; }
+@media (hover: none) {
+  .today-add { display: none; }
+  .today-hour:not(:has(.today-task)) { min-height: 44px; }
 }
