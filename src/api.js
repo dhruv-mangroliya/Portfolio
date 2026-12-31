@@ -99,6 +99,12 @@ export const api = {
   updateInterviewItem: (id, kind, sub, data) => request('PATCH', `/admin/interviews/${id}/${kind}/${sub}`, data),
   deleteInterviewItem: (id, kind, sub) => request('DELETE', `/admin/interviews/${id}/${kind}/${sub}`),
 
+  // Today planner (hourly, 6 AM → 4 AM)
+  today: (date) => request('GET', `/admin/today?date=${date}`),
+  addDayTask: (data) => request('POST', '/admin/today', data),
+  updateDayTask: (id, data) => request('PATCH', `/admin/today/${id}`, data),
+  deleteDayTask: (id) => request('DELETE', `/admin/today/${id}`),
+
   // Year targets (2027 tab)
   targets: (year) => request('GET', `/admin/targets?year=${year}`),
   addTarget: (data) => request('POST', '/admin/targets', data),

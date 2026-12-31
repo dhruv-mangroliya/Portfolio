@@ -17,6 +17,7 @@ import DietPlan from './pages/DietPlan.jsx';
 import Todo from './pages/Todo.jsx';
 import Money from './pages/Money.jsx';
 import Sde from './pages/Sde.jsx';
+import Today from './pages/Today.jsx';
 import Targets from './pages/Targets.jsx';
 import Secret from './pages/Secret.jsx';
 import Interviews from './pages/Interviews.jsx';
@@ -34,11 +35,12 @@ export const useAdmin = () => useContext(AdminCtx);
 
 // The tracker pages. Friends' accounts (/others) get all except the ownerOnly ones.
 const TRACKERS = [
+  { path: 'today', icon: 'clock', accent: 'orange', label: 'Today', element: <Today /> },
   { path: 'weight', icon: 'scale', accent: 'pink', label: 'Weight', element: <Weight /> },
   { path: 'diet', icon: 'apple', accent: 'lime', label: 'Diet & meals', element: <Diet /> },
   { path: 'todo', icon: 'check', accent: 'cyan', label: 'To-do', element: <Todo /> },
   { path: 'sde', icon: 'graduation', accent: 'blue', label: 'SDE-2', element: <Sde />, ownerOnly: true },
-  { path: 'interviews', icon: 'briefcase', accent: 'pink', label: 'Interviews', element: <Interviews />, ownerOnly: true },
+  { path: 'interviews', icon: 'briefcase', accent: 'pink', label: 'Interviews', element: <Interviews />, ownerOnly: true, inFoot: true },
   { path: 'money', icon: 'wallet', accent: 'lime', label: 'Money', element: <Money /> },
   { path: 'targets', icon: 'target', accent: 'orange', label: '2027', element: <Targets /> },
   { path: 'secret', icon: 'lock', accent: 'violet', label: 'The Secret', element: <Secret /> },
@@ -137,30 +139,31 @@ function Shell({ area }) {
           </div>
 
           <nav className="side-nav" aria-label="Dashboard">
-            {isOwner && <SideLink to="/admin/messages" icon="inbox" accent="orange" badge={unread || null}>Inbox</SideLink>}
-
             <p className="side-label">Life tracker</p>
-            {TRACKERS.filter((t) => isOwner || !t.ownerOnly).map((t) => <SideLink key={t.path} to={`${base}/${t.path}`} icon={t.icon} accent={t.accent}>{t.label}</SideLink>)}
-
-            {/* Website editing tabs, folded into one group (rarely needed day to day). Site owner only. */}
-            {isOwner && <PortfolioGroup pathname={location.pathname}>
-              <SideLink to="/admin" end icon="home" accent="violet">Overview</SideLink>
-              <SideLink to="/admin/profile" icon="user" accent="pink">Profile</SideLink>
-              {Object.entries(COLLECTIONS).map(([key, c]) => (
-                <SideLink key={key} to={`/admin/c/${key}`} icon={c.icon} accent={c.accent}>{c.label}</SideLink>
-              ))}
-              <SideLink to="/admin/appearance" icon="palette" accent="cyan">Appearance</SideLink>
-            </PortfolioGroup>}
+            {TRACKERS.filter((t) => (isOwner || !t.ownerOnly) && !t.inFoot).map((t) => <SideLink key={t.path} to={`${base}/${t.path}`} icon={t.icon} accent={t.accent}>{t.label}</SideLink>)}
           </nav>
 
           <div className="side-foot">
-            {isOwner && (
-              <a href="/" target="_blank" rel="noopener noreferrer" className="side-link">
-                <span className="side-icon a-cyan"><Icon name="external" size={16} /></span> View website
-              </a>
-            )}
-            {isOwner && <SideLink to="/admin/accounts" icon="user" accent="pink">Accounts</SideLink>}
-            <SideLink to={`${base}/settings`} icon="settings" accent="blue">Settings</SideLink>
+            <MoreGroup pathname={location.pathname} badge={isOwner ? unread : 0}>
+              {isOwner && <SideLink to="/admin/messages" icon="inbox" accent="orange" badge={unread || null}>Inbox</SideLink>}
+              {isOwner && TRACKERS.filter((t) => t.inFoot).map((t) => <SideLink key={t.path} to={`${base}/${t.path}`} icon={t.icon} accent={t.accent}>{t.label}</SideLink>)}
+              {/* Website editing tabs, folded into one group (rarely needed day to day). Site owner only. */}
+              {isOwner && <PortfolioGroup pathname={location.pathname}>
+                <SideLink to="/admin" end icon="home" accent="violet">Overview</SideLink>
+                <SideLink to="/admin/profile" icon="user" accent="pink">Profile</SideLink>
+                {Object.entries(COLLECTIONS).map(([key, c]) => (
+                  <SideLink key={key} to={`/admin/c/${key}`} icon={c.icon} accent={c.accent}>{c.label}</SideLink>
+                ))}
+                <SideLink to="/admin/appearance" icon="palette" accent="cyan">Appearance</SideLink>
+              </PortfolioGroup>}
+              {isOwner && (
+                <a href="/" target="_blank" rel="noopener noreferrer" className="side-link">
+                  <span className="side-icon a-cyan"><Icon name="external" size={16} /></span> View website
+                </a>
+              )}
+              {isOwner && <SideLink to="/admin/accounts" icon="user" accent="pink">Accounts</SideLink>}
+              <SideLink to={`${base}/settings`} icon="settings" accent="blue">Settings</SideLink>
+            </MoreGroup>
             <button className="side-link" onClick={logout}>
               <span className="side-icon a-orange"><Icon name="logout" size={16} /></span> Sign out
             </button>
@@ -241,6 +244,32 @@ function PortfolioGroup({ pathname, children }) {
           {children}
         </div>
       )}
+    </div>
+  );
+}
+
+const MORE_PATHS = /^\/(admin|others)\/?($|profile|c\/|appearance|messages|interviews|accounts|settings)/;
+const MORE_KEY = 'admin-more-open';
+
+/** Bottom of the sidebar: everything except Sign out folds behind "More options" (closed by default). */
+function MoreGroup({ pathname, badge, children }) {
+  const inside = MORE_PATHS.test(pathname);
+  const [open, setOpen] = useState(() => {
+    try { return localStorage.getItem(MORE_KEY) === '1'; } catch { return false; }
+  });
+  const toggle = () => {
+    setOpen(!open);
+    try { localStorage.setItem(MORE_KEY, open ? '0' : '1'); } catch { /* storage unavailable */ }
+  };
+  return (
+    <div className={cx('side-group side-more', open && 'open')}>
+      <button type="button" className={cx('side-link side-group-btn', inside && 'has-active')} onClick={toggle} aria-expanded={open} aria-controls="side-more">
+        <span className="side-icon a-blue"><Icon name="more" size={16} /></span>
+        {open ? 'Fewer options' : 'More options'}
+        {!open && badge > 0 && <em className="badge">{badge}</em>}
+        <Icon name="chevron-down" size={16} className="side-group-chev" />
+      </button>
+      {open && <div id="side-more" className="side-more-items">{children}</div>}
     </div>
   );
 }

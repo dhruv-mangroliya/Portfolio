@@ -552,10 +552,10 @@ describe('to-do yearly goals', () => {
     const agent = await signedIn();
     const T = '/api/v1/admin/todo';
     const { body: { category: gym } } = await agent.post(`${T}/categories`).send({ name: 'Gym goals', color: '#22c55e' }).expect(201);
-    const year = new Date().getFullYear();
+    const monday = (() => { const d = new Date(); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); })();
+    const year = Number(monday.slice(0, 4)); // the cards' year (in New Year week, Monday can be last year)
     await agent.put(`${T}/goals/${year}/${gym.id}`).send({ target: 250 }).expect(200);
 
-    const monday = (() => { const d = new Date(); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); })();
     const mk = async (title) => (await agent.post(`${T}/tasks`).send({ title, categoryId: gym.id, weekStart: monday, day: 0 }).expect(201)).body.task;
     const t1 = await mk('Leg day');
     const t2 = await mk('Push day');
@@ -953,6 +953,26 @@ describe('2027 targets', () => {
     assert.equal(t.title, 'Run 21k'); assert.equal(t.doneAt, null);
     assert.equal((await agent.get(`${X}?year=2027`).expect(200)).body.targets.length, 1);
     assert.equal((await agent.get(`${X}?year=2028`).expect(200)).body.targets.length, 0);
+    await agent.delete(`${X}/${t.id}`).expect(204);
+    await agent.delete(`${X}/${t.id}`).expect(404);
+  });
+});
+
+describe('Today planner', () => {
+  const X = '/api/v1/admin/today';
+  test('hourly tasks: add, tick, move, delete', async () => {
+    await request(app).get(`${X}?date=2027-01-01`).expect(401);
+    const agent = await signedIn();
+    await agent.post(X).send({ date: '2027-01-01', hour: 5, title: 'Too early' }).expect(400);
+    await agent.post(X).send({ date: '2027-01-01', hour: 28, title: 'Too late' }).expect(400);
+    let t = (await agent.post(X).send({ date: '2027-01-01', hour: 26, title: 'Read' }).expect(201)).body.task;
+    await agent.post(X).send({ date: '2027-01-01', hour: 6, title: 'Gym' }).expect(201);
+    let list = (await agent.get(`${X}?date=2027-01-01`).expect(200)).body.tasks;
+    assert.deepEqual(list.map((x) => x.hour), [6, 26]);
+    t = (await agent.patch(`${X}/${t.id}`).send({ done: true }).expect(200)).body.task;
+    assert.ok(t.done && t.doneAt);
+    t = (await agent.patch(`${X}/${t.id}`).send({ date: '2027-01-02', hour: 9 }).expect(200)).body.task;
+    assert.equal((await agent.get(`${X}?date=2027-01-02`).expect(200)).body.tasks.length, 1);
     await agent.delete(`${X}/${t.id}`).expect(204);
     await agent.delete(`${X}/${t.id}`).expect(404);
   });
