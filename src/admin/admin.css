@@ -1839,3 +1839,6 @@ input.ainput::-webkit-datetime-edit { padding: 0; }
   .today-add { display: none; }
   .today-hour:not(:has(.today-task)) { min-height: 44px; }
 }
+/* No blank space under tasks: hours that have tasks don't keep a hidden "+ Add" row (click the hour to add) */
+.today-slot:has(.today-task) .today-add { display: none; }
+.today-hour:has(.today-task) .today-time { padding-top: 12px; }
