@@ -219,17 +219,31 @@ function EditTask({ task, date, onSave, onCancel }) {
     catch (err) { toast(err.message, 'error'); setBusy(false); }
   }
   return (
-    <form className="today-form today-edit" onSubmit={submit} onKeyDown={(e) => e.key === 'Escape' && onCancel()}>
+    <form className="today-edit" onSubmit={submit} onKeyDown={(e) => e.key === 'Escape' && onCancel()}>
       <input className="ainput" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} aria-label="Task" autoFocus />
-      <select className="ainput" value={hour} onChange={(e) => setHour(e.target.value)} aria-label="Time slot">
-        {HOURS.map((h) => <option key={h} value={h}>{hourLabel(h)}</option>)}
-      </select>
-      <select className="ainput" value={day} onChange={(e) => setDay(e.target.value)} aria-label="Day">
-        <option value={date}>This day</option>
-        <option value={addDays(date, 1)}>Next day</option>
-      </select>
-      <button className="abtn abtn-sm abtn-primary" disabled={busy || !title.trim()}>Save</button>
-      <button type="button" className="abtn abtn-sm" onClick={onCancel}>Cancel</button>
+      <div className="today-edit-row">
+        <label className="today-edit-field">
+          <span>Time</span>
+          <span className="today-select">
+            <select value={hour} onChange={(e) => setHour(e.target.value)}>
+              {HOURS.map((h) => <option key={h} value={h}>{hourLabel(h)}</option>)}
+            </select>
+            <Icon name="chevron-down" size={16} />
+          </span>
+        </label>
+        <div className="today-edit-field">
+          <span id={`day-${task.id}`}>Day</span>
+          <div className="today-seg" role="radiogroup" aria-labelledby={`day-${task.id}`}>
+            {[[date, 'This day'], [addDays(date, 1), 'Next day']].map(([k, label]) => (
+              <button key={k} type="button" role="radio" aria-checked={day === k} className={cx(day === k && 'on')} onClick={() => setDay(k)}>{label}</button>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="today-edit-foot">
+        <button type="button" className="abtn abtn-sm" onClick={onCancel}>Cancel</button>
+        <button className="abtn abtn-sm abtn-primary" disabled={busy || !title.trim()}>Save</button>
+      </div>
     </form>
   );
 }

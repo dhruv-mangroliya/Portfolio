@@ -1789,7 +1789,6 @@ input.ainput::-webkit-datetime-edit { padding: 0; }
 .today-hour:not(:hover) .today-slot:has(.today-task) .today-add:not(:focus-visible) { opacity: 0.55; }
 .today-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .today-form .ainput { flex: 1 1 200px; height: 38px; }
-.today-edit select.ainput { flex: 0 1 160px; }
 @media (hover: none) { .today-add { border-color: var(--line); } }
 @media (max-width: 720px) {
   .today-bar { padding: 12px; gap: 12px; }
@@ -1799,7 +1798,7 @@ input.ainput::-webkit-datetime-edit { padding: 0; }
   .today-hour { grid-template-columns: 60px 1fr; }
   .today-time { padding-left: 12px; font-size: 0.8rem; }
   .today-slot { padding-right: 8px; }
-  .today-form .ainput, .today-edit select.ainput { flex-basis: 100%; height: 44px; }
+  .today-form .ainput { flex-basis: 100%; height: 44px; }
 }
 
 /* Inbox, Interviews and Portfolio live in the bottom panel */
@@ -1809,3 +1808,25 @@ input.ainput::-webkit-datetime-edit { padding: 0; }
 .side-more-items { display: grid; gap: 2px; margin-top: 2px; padding-bottom: 6px; margin-bottom: 4px; border-bottom: 1px solid var(--od-10); }
 .side-foot > .side-more { margin: 0; padding: 0; border: 0; }
 .side-more .side-group-btn .badge { margin-left: auto; }
+
+/* Today: edit panel */
+.today-edit { display: grid; gap: 12px; padding: 12px; border-radius: 14px; background: var(--surface); border: 1.5px solid color-mix(in srgb, var(--part) 35%, var(--line)); box-shadow: var(--shadow); }
+.today-edit > .ainput { height: 40px; }
+.today-edit-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.today-edit-field { display: grid; gap: 5px; flex: 1 1 180px; min-width: 0; }
+.today-edit-field > span:first-child { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
+.today-select { position: relative; display: block; }
+.today-select select { appearance: none; -webkit-appearance: none; width: 100%; height: 38px; padding: 0 36px 0 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg-2); color: var(--ink); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+.today-select select:hover { border-color: var(--line-2); }
+.today-select select:focus-visible { outline: none; border-color: var(--part); box-shadow: 0 0 0 3px color-mix(in srgb, var(--part) 22%, transparent); }
+.today-select svg { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--ink-3); }
+.today-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; height: 38px; border-radius: 10px; background: var(--bg-2); border: 1.5px solid var(--line); }
+.today-seg button { border: 0; border-radius: 7px; background: none; color: var(--ink-2); font: inherit; font-size: 0.86rem; font-weight: 600; cursor: pointer; }
+.today-seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); font-weight: 700; }
+.today-seg button:focus-visible { outline: 2px solid var(--part); outline-offset: 1px; }
+.today-edit-foot { display: flex; justify-content: flex-end; gap: 8px; }
+@media (max-width: 720px) {
+  .today-edit > .ainput, .today-select select, .today-seg { height: 44px; }
+  .today-edit-field { flex-basis: 100%; }
+  .today-edit-foot .abtn { flex: 1; height: 40px; }
+}
