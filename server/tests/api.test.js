@@ -937,3 +937,23 @@ describe('passcode in the database', () => {
   });
 });
 
+
+describe('2027 targets', () => {
+  const X = '/api/v1/admin/targets';
+  test('create, tick, edit, delete', async () => {
+    await request(app).get(X).expect(401);
+    const agent = await signedIn();
+    await agent.post(X).send({ title: '', deadline: '2027-03-01' }).expect(400);
+    await agent.post(X).send({ title: 'Run 10k', deadline: '2027-02-30' }).expect(400);
+    let t = (await agent.post(X).send({ title: 'Run 10k', deadline: '2027-03-01', year: 2027 }).expect(201)).body.target;
+    assert.equal(t.done, false);
+    t = (await agent.patch(`${X}/${t.id}`).send({ done: true }).expect(200)).body.target;
+    assert.ok(t.done && t.doneAt);
+    t = (await agent.patch(`${X}/${t.id}`).send({ title: 'Run 21k', done: false }).expect(200)).body.target;
+    assert.equal(t.title, 'Run 21k'); assert.equal(t.doneAt, null);
+    assert.equal((await agent.get(`${X}?year=2027`).expect(200)).body.targets.length, 1);
+    assert.equal((await agent.get(`${X}?year=2028`).expect(200)).body.targets.length, 0);
+    await agent.delete(`${X}/${t.id}`).expect(204);
+    await agent.delete(`${X}/${t.id}`).expect(404);
+  });
+});

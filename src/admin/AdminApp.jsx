@@ -17,6 +17,7 @@ import DietPlan from './pages/DietPlan.jsx';
 import Todo from './pages/Todo.jsx';
 import Money from './pages/Money.jsx';
 import Sde from './pages/Sde.jsx';
+import Targets from './pages/Targets.jsx';
 import Secret from './pages/Secret.jsx';
 import Interviews from './pages/Interviews.jsx';
 import Accounts from './pages/Accounts.jsx';
@@ -39,6 +40,7 @@ const TRACKERS = [
   { path: 'sde', icon: 'graduation', accent: 'blue', label: 'SDE-2', element: <Sde />, ownerOnly: true },
   { path: 'interviews', icon: 'briefcase', accent: 'pink', label: 'Interviews', element: <Interviews />, ownerOnly: true },
   { path: 'money', icon: 'wallet', accent: 'lime', label: 'Money', element: <Money /> },
+  { path: 'targets', icon: 'target', accent: 'orange', label: '2027', element: <Targets /> },
   { path: 'secret', icon: 'lock', accent: 'violet', label: 'The Secret', element: <Secret /> },
 ];
 

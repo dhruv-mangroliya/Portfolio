@@ -99,6 +99,12 @@ export const api = {
   updateInterviewItem: (id, kind, sub, data) => request('PATCH', `/admin/interviews/${id}/${kind}/${sub}`, data),
   deleteInterviewItem: (id, kind, sub) => request('DELETE', `/admin/interviews/${id}/${kind}/${sub}`),
 
+  // Year targets (2027 tab)
+  targets: (year) => request('GET', `/admin/targets?year=${year}`),
+  addTarget: (data) => request('POST', '/admin/targets', data),
+  updateTarget: (id, data) => request('PATCH', `/admin/targets/${id}`, data),
+  deleteTarget: (id) => request('DELETE', `/admin/targets/${id}`),
+
   // The Secret (passcode-locked, same code as Money)
   secret: () => request('GET', '/admin/secret'),
   addSecret: (data) => request('POST', '/admin/secret', data),

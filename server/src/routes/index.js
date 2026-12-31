@@ -16,6 +16,7 @@ import { dietRoutes } from '../modules/diet/diet.routes.js';
 import { todoRoutes } from '../modules/todo/todo.routes.js';
 import { moneyRoutes } from '../modules/money/money.routes.js';
 import { interviewRoutes } from '../modules/interviews/interviews.routes.js';
+import { targetRoutes } from '../modules/targets/targets.routes.js';
 import { secretRoutes } from '../modules/secret/secret.routes.js';
 import { sdeRoutes } from '../modules/sde/sde.routes.js';
 import { weightRoutes } from '../modules/weight/weight.routes.js';
@@ -52,6 +53,7 @@ export function apiV1() {
   admin.use('/todo', todoRoutes);
   admin.use('/money', moneyRoutes);
   admin.use('/secret', secretRoutes);
+  admin.use('/targets', targetRoutes);
   admin.use('/lock', lockRoutes);
   admin.use('/theme', (req, res, next) => (req.method === 'GET' ? next() : requireAdmin(req, res, next)), themeRoutes); // everyone sees the site's colours
 

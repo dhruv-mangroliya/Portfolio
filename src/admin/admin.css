@@ -1696,3 +1696,48 @@ input.ainput::-webkit-datetime-edit { padding: 0; }
   .diet-plan .save-bar .save-state { font-size: 0.82rem; min-width: 0; }
   .diet-plan .save-bar .abtn { flex: none; height: 40px; padding: 0 16px; margin-left: auto; }
 }
+
+/* ---------- 2027 targets ---------- */
+.tg-page { --tg-ok: #0f766e; --tg-soon: #b45309; --tg-late: #b91c1c; --tg-done: #15803d; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tg-page { --tg-ok: #2dd4bf; --tg-soon: #f59e0b; --tg-late: #f87171; --tg-done: #4ade80; } }
+:root[data-theme="dark"] .tg-page { --tg-ok: #2dd4bf; --tg-soon: #f59e0b; --tg-late: #f87171; --tg-done: #4ade80; }
+.tg-stats { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+.tg-stat { display: grid; gap: 4px; align-content: start; padding: 16px 18px; min-width: 0; }
+.tg-stat > span, .tg-stat-top span { font-size: 0.8rem; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.04em; }
+.tg-stat > b { font-size: 1.9rem; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tg-stat > b.tg-bad { color: var(--tg-late); }
+.tg-stat small { color: var(--ink-3); font-size: 0.82rem; }
+.tg-stat-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.tg-stat-top b { font-size: 1.25rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tg-bar { height: 10px; border-radius: 999px; background: var(--bg-2); overflow: hidden; margin: 6px 0 2px; }
+.tg-bar span { display: block; height: 100%; border-radius: 999px; background: var(--primary); transition: width 0.3s var(--ease); }
+.tg-form { margin-bottom: 18px; }
+.tg-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.tg-chip { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink-2); font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+.tg-chip span { font-size: 0.76rem; padding: 1px 7px; border-radius: 999px; background: var(--bg-2); color: var(--ink-3); }
+.tg-chip.on { background: var(--primary-soft); border-color: transparent; color: var(--primary-ink); }
+.tg-chip.on span { background: var(--surface); color: var(--primary-ink); }
+.tg-none { color: var(--ink-3); padding: 12px 2px; }
+.tg-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.tg-card { --c: var(--tg-ok); display: grid; grid-template-rows: auto 1fr auto; gap: 10px; padding: 16px; min-width: 0; border-top: 4px solid var(--c); }
+.tg-card.tg-soon { --c: var(--tg-soon); } .tg-card.tg-late { --c: var(--tg-late); } .tg-card.tg-done { --c: var(--tg-done); }
+.tg-card-head { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start; }
+.tg-card-head h3 { margin: 3px 0 0; font-size: 1rem; line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; }
+.tg-done .tg-card-head h3 { color: var(--ink-3); text-decoration: line-through; }
+.tg-tick { width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--line-2); background: var(--surface); color: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.tg-tick:hover { border-color: var(--c); }
+.tg-tick.on { background: var(--tg-done); border-color: var(--tg-done); }
+.tg-tools { display: flex; gap: 2px; margin: -4px -6px 0 0; }
+.tg-tools .icon-btn { width: 32px; height: 32px; }
+.tg-note { margin: 0; color: var(--ink-2); font-size: 0.88rem; line-height: 1.45; overflow-wrap: anywhere; }
+.tg-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--line); }
+.tg-due { display: inline-flex; align-items: center; gap: 6px; font-size: 0.84rem; color: var(--ink-3); font-weight: 600; }
+.tg-count { display: inline-flex; align-items: baseline; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; background: color-mix(in srgb, var(--c) 13%, var(--surface)); color: color-mix(in srgb, var(--c) 80%, var(--ink)); }
+.tg-count b { font-size: 1rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 720px) {
+  .tg-stats { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tg-progress { grid-column: 1 / -1; }
+  .tg-stat > b { font-size: 1.5rem; }
+  .tg-grid { grid-template-columns: 1fr; gap: 10px; }
+  .tg-form input[type="date"] { appearance: none; -webkit-appearance: none; height: 48px; }
+}

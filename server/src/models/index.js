@@ -16,3 +16,4 @@ export { IncomeEntry, MoneyAccount, MoneyTransfer } from './Money.js';
 export { StudyTrack } from './StudyTrack.js';
 export { SecretHabit } from './SecretHabit.js';
 export { INTERVIEW_STATUSES, Interview, ROUND_RESULTS } from './Interview.js';
+export { YearTarget } from './YearTarget.js';
