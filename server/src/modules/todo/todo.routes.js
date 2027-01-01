@@ -126,24 +126,37 @@ export const todoRoutes = Router()
 /* ------------------------------------------------------------------ yearly goals */
 
 const zYear = z.coerce.number().int().min(2000).max(2100);
+/** The calendar year of the day a card is planned for (weekStart is that week's Monday, day 0–6 = Mon–Sun). */
+const cardYear = ({ weekStart, day }) => {
+  const d = new Date(`${weekStart}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + (day ?? 0));
+  return d.getUTCFullYear();
+};
 
 todoRoutes.get(
   '/goals/:year',
   validate({ params: z.object({ year: zYear }), query: z.object({ tz: z.coerce.number().int().min(-840).max(840).default(0), week: zMonday.optional() }) }),
   async (req, res) => {
     const { year } = req.valid.params;
-    const tzMs = req.valid.query.tz * 60_000; // the browser's getTimezoneOffset(), so "2026" means the user's local year
-    const from = new Date(Date.UTC(year, 0, 1) + tzMs);
-    const to = new Date(Date.UTC(year + 1, 0, 1) + tzMs);
     const { week } = req.valid.query;
     const [categories, goals, counts, weekCounts] = await Promise.all([
       TodoCategory.find().sort({ order: 1, createdAt: 1 }),
       TodoGoal.find({ year }),
       // Progress is counted from finished cards, so ticking / unticking / deleting a card is always reflected.
-      TodoTask.aggregate([
-        { $match: { done: true, categoryId: { $ne: null }, doneAt: { $gte: from, $lt: to } } },
-        { $group: { _id: '$categoryId', n: { $sum: 1 } } },
-      ]),
+      // A card belongs to the year of the day it's planned for (its week + day), not the moment it was ticked —
+      // so a 31 Dec card ticked on 1 Jan still counts for the old year. Weeks can straddle New Year, hence the range.
+      TodoTask.find({ done: true, categoryId: { $ne: null }, weekStart: { $gte: `${year - 1}-12-26`, $lte: `${year}-12-31` } })
+        .select('categoryId weekStart day')
+        .lean()
+        .then((cards) => {
+          const n = new Map();
+          for (const c of cards) {
+            if (cardYear(c) !== year) continue;
+            const k = String(c.categoryId);
+            n.set(k, (n.get(k) ?? 0) + 1);
+          }
+          return [...n].map(([_id, count]) => ({ _id, n: count }));
+        }),
       // This week's finished cards per category (same count as the weekly board).
       week
         ? TodoTask.aggregate([{ $match: { done: true, categoryId: { $ne: null }, weekStart: week } }, { $group: { _id: '$categoryId', n: { $sum: 1 } } }])

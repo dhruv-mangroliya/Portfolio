@@ -977,3 +977,21 @@ describe('Today planner', () => {
     await agent.delete(`${X}/${t.id}`).expect(404);
   });
 });
+
+describe('to-do yearly goals: New Year week', () => {
+  test('a card counts for the year of its planned day, not the day it was ticked', async () => {
+    const agent = await signedIn();
+    const T = '/api/v1/admin/todo';
+    const { body: { category: c } } = await agent.post(`${T}/categories`).send({ name: 'NY check', color: '#0ea5e9' }).expect(201);
+    const mk = async (day) => (await agent.post(`${T}/tasks`).send({ title: `d${day}`, categoryId: c.id, weekStart: '2026-12-28', day }).expect(201)).body.task;
+    const dec31 = await mk(3); // Thu 31 Dec 2026
+    const jan1 = await mk(4); // Fri 1 Jan 2027
+    await agent.patch(`${T}/tasks/${dec31.id}`).send({ done: true }).expect(200);
+    await agent.patch(`${T}/tasks/${jan1.id}`).send({ done: true }).expect(200);
+    const count = async (y) => (await agent.get(`${T}/goals/${y}`).expect(200)).body.done[c.id] ?? 0;
+    assert.equal(await count(2026), 1);
+    assert.equal(await count(2027), 1);
+    await agent.patch(`${T}/tasks/${dec31.id}`).send({ done: false }).expect(200);
+    assert.equal(await count(2026), 0);
+  });
+});

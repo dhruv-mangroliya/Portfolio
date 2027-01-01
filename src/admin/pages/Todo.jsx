@@ -361,7 +361,7 @@ function YearlyGoals({ refreshKey, onManage }) {
 
       {data && (
         <>
-          <p className="goal-help">Every finished card counts +1 towards its category’s goal for the year it was finished. Unticking or deleting a finished card takes the point back.</p>
+          <p className="goal-help">Every finished card counts +1 towards its category’s goal for the year of the day it’s planned for (a 31 Dec card counts for that year, even if you tick it later). Unticking or deleting a finished card takes the point back.</p>
           {rows.length > 0 && (
             <div className="goal-grid">
               {rows.map(({ c, target, since, done }) => {
